@@ -198,7 +198,9 @@ func buildProcessOrderSourceResponse(state *types.OrderState) *processorder.Proc
 }
 
 // MakeProcessOrderSource implements the handler for the ProcessOrderSource HTTP source endpoint.
-func MakeProcessOrderSource(_ context.Context, _ environment.ServiceEnvironment) (*ProcessOrderSource, error) {
+type ProcessOrderSourceDependencies struct{}
+
+func MakeProcessOrderSource(_ context.Context, _ environment.ServiceEnvironment, _ *ProcessOrderSourceDependencies) (*ProcessOrderSource, error) {
 	const defaultTimeout = 5 * time.Second
 	return &ProcessOrderSource{timeout: defaultTimeout}, nil
 }

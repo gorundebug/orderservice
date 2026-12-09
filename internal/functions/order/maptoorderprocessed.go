@@ -40,6 +40,8 @@ func (f *MapToOrderProcessed) Map(ctx context.Context, _ runtime.Stream, value *
 // MakeMapToOrderProcessed is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeMapToOrderProcessed(ctx context.Context, env environment.ServiceEnvironment) (*MapToOrderProcessed, error) {
+type MapToOrderProcessedDependencies struct{}
+
+func MakeMapToOrderProcessed(ctx context.Context, env environment.ServiceEnvironment, _ *MapToOrderProcessedDependencies) (*MapToOrderProcessed, error) {
 	return &MapToOrderProcessed{}, nil
 }

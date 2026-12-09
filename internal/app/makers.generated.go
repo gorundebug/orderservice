@@ -100,44 +100,44 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 
 	if makers.orderProcessOrderItemsMaker == nil {
 		makers.orderProcessOrderItemsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.ProcessOrderItems, error) {
-			return order.MakeProcessOrderItems(ctx, env)
+			return order.MakeProcessOrderItems(ctx, env, nil)
 		}
 	}
 	if makers.orderMapOrderItemResultToOrderStateMaker == nil {
 		makers.orderMapOrderItemResultToOrderStateMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapOrderItemResultToOrderState, error) {
-			return order.MakeMapOrderItemResultToOrderState(ctx, env)
+			return order.MakeMapOrderItemResultToOrderState(ctx, env, nil)
 		}
 	}
 	if makers.orderSoftDeadlineMaker == nil {
 		makers.orderSoftDeadlineMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.SoftDeadline, error) {
-			return order.MakeSoftDeadline(ctx, env)
+			return order.MakeSoftDeadline(ctx, env, nil)
 		}
 	}
 	if makers.orderMapToOrderStateMaker == nil {
 		makers.orderMapToOrderStateMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapToOrderState, error) {
-			return order.MakeMapToOrderState(ctx, env)
+			return order.MakeMapToOrderState(ctx, env, nil)
 		}
 	}
 	if makers.orderMapToOrderProcessedMaker == nil {
 		makers.orderMapToOrderProcessedMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapToOrderProcessed, error) {
-			return order.MakeMapToOrderProcessed(ctx, env)
+			return order.MakeMapToOrderProcessed(ctx, env, nil)
 		}
 	}
 
 	if makers.endpointProcessOrderSourceMaker == nil {
 		makers.endpointProcessOrderSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderSource, error) {
-			return endpoint.MakeProcessOrderSource(ctx, env)
+			return endpoint.MakeProcessOrderSource(ctx, env, nil)
 		}
 	}
 
 	if makers.endpointProcessOrderItemSinkMaker == nil {
 		makers.endpointProcessOrderItemSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSink, error) {
-			return endpoint.MakeProcessOrderItemSink(ctx, env)
+			return endpoint.MakeProcessOrderItemSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointOrderProcessedEndpointSinkMaker == nil {
 		makers.endpointOrderProcessedEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSink, error) {
-			return endpoint.MakeOrderProcessedEndpointSink(ctx, env)
+			return endpoint.MakeOrderProcessedEndpointSink(ctx, env, nil)
 		}
 	}
 

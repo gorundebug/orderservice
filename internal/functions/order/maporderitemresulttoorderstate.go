@@ -33,6 +33,8 @@ func (f *MapOrderItemResultToOrderState) Map(ctx context.Context, _ runtime.Stre
 // MakeMapOrderItemResultToOrderState is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeMapOrderItemResultToOrderState(ctx context.Context, env environment.ServiceEnvironment) (*MapOrderItemResultToOrderState, error) {
+type MapOrderItemResultToOrderStateDependencies struct{}
+
+func MakeMapOrderItemResultToOrderState(ctx context.Context, env environment.ServiceEnvironment, _ *MapOrderItemResultToOrderStateDependencies) (*MapOrderItemResultToOrderState, error) {
 	return &MapOrderItemResultToOrderState{}, nil
 }
