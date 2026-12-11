@@ -3,8 +3,10 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
+	"reflect"
 	"strings"
 
 	"google.golang.org/grpc"
@@ -39,6 +41,16 @@ type serviceMakers struct {
 
 	endpointProcessOrderItemSinkMaker       func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSink, error)
 	endpointOrderProcessedEndpointSinkMaker func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSink, error)
+}
+
+// A generated default injects no dependencies. When a maker declares any, only
+// application wiring can supply them, so the default refuses instead of building
+// a silently incomplete function. The refusal text is composed at generation time.
+func requireNoDeclaredDependencies[D any](refusal string) error {
+	if reflect.TypeFor[D]().NumField() == 0 {
+		return nil
+	}
+	return errors.New(refusal)
 }
 
 func (makers *serviceMakers) initMakers(ctx context.Context) error {
@@ -100,43 +112,67 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 
 	if makers.orderProcessOrderItemsMaker == nil {
 		makers.orderProcessOrderItemsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.ProcessOrderItems, error) {
+			if err := requireNoDeclaredDependencies[order.ProcessOrderItemsDependencies]("orderProcessOrderItemsMaker uses the generated default, but ProcessOrderItemsDependencies declares fields that only application wiring can supply: install s.makers.orderProcessOrderItemsMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return order.MakeProcessOrderItems(ctx, env, nil)
 		}
 	}
 	if makers.orderMapOrderItemResultToOrderStateMaker == nil {
 		makers.orderMapOrderItemResultToOrderStateMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapOrderItemResultToOrderState, error) {
+			if err := requireNoDeclaredDependencies[order.MapOrderItemResultToOrderStateDependencies]("orderMapOrderItemResultToOrderStateMaker uses the generated default, but MapOrderItemResultToOrderStateDependencies declares fields that only application wiring can supply: install s.makers.orderMapOrderItemResultToOrderStateMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return order.MakeMapOrderItemResultToOrderState(ctx, env, nil)
 		}
 	}
 	if makers.orderSoftDeadlineMaker == nil {
 		makers.orderSoftDeadlineMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.SoftDeadline, error) {
+			if err := requireNoDeclaredDependencies[order.SoftDeadlineDependencies]("orderSoftDeadlineMaker uses the generated default, but SoftDeadlineDependencies declares fields that only application wiring can supply: install s.makers.orderSoftDeadlineMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return order.MakeSoftDeadline(ctx, env, nil)
 		}
 	}
 	if makers.orderMapToOrderStateMaker == nil {
 		makers.orderMapToOrderStateMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapToOrderState, error) {
+			if err := requireNoDeclaredDependencies[order.MapToOrderStateDependencies]("orderMapToOrderStateMaker uses the generated default, but MapToOrderStateDependencies declares fields that only application wiring can supply: install s.makers.orderMapToOrderStateMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return order.MakeMapToOrderState(ctx, env, nil)
 		}
 	}
 	if makers.orderMapToOrderProcessedMaker == nil {
 		makers.orderMapToOrderProcessedMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapToOrderProcessed, error) {
+			if err := requireNoDeclaredDependencies[order.MapToOrderProcessedDependencies]("orderMapToOrderProcessedMaker uses the generated default, but MapToOrderProcessedDependencies declares fields that only application wiring can supply: install s.makers.orderMapToOrderProcessedMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return order.MakeMapToOrderProcessed(ctx, env, nil)
 		}
 	}
 
 	if makers.endpointProcessOrderSourceMaker == nil {
 		makers.endpointProcessOrderSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderSource, error) {
+			if err := requireNoDeclaredDependencies[endpoint.ProcessOrderSourceDependencies]("endpointProcessOrderSourceMaker uses the generated default, but ProcessOrderSourceDependencies declares fields that only application wiring can supply: install s.makers.endpointProcessOrderSourceMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeProcessOrderSource(ctx, env, nil)
 		}
 	}
 
 	if makers.endpointProcessOrderItemSinkMaker == nil {
 		makers.endpointProcessOrderItemSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.ProcessOrderItemSinkDependencies]("endpointProcessOrderItemSinkMaker uses the generated default, but ProcessOrderItemSinkDependencies declares fields that only application wiring can supply: install s.makers.endpointProcessOrderItemSinkMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeProcessOrderItemSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointOrderProcessedEndpointSinkMaker == nil {
 		makers.endpointOrderProcessedEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.OrderProcessedEndpointSinkDependencies]("endpointOrderProcessedEndpointSinkMaker uses the generated default, but OrderProcessedEndpointSinkDependencies declares fields that only application wiring can supply: install s.makers.endpointOrderProcessedEndpointSinkMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeOrderProcessedEndpointSink(ctx, env, nil)
 		}
 	}
