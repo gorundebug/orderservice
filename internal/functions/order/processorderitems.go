@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -29,6 +30,6 @@ func (f *ProcessOrderItems) FlatMap(ctx context.Context, _ runtime.Stream, value
 // shared mutable state here without external synchronization.
 type ProcessOrderItemsDependencies struct{}
 
-func MakeProcessOrderItems(ctx context.Context, env environment.ServiceEnvironment, _ *ProcessOrderItemsDependencies) (*ProcessOrderItems, error) {
+func MakeProcessOrderItems(ctx context.Context, cfg *runtimecfg.FlatMapStreamConfig, env environment.ServiceEnvironment, _ *ProcessOrderItemsDependencies) (*ProcessOrderItems, error) {
 	return &ProcessOrderItems{}, nil
 }

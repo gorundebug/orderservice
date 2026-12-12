@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"net/http"
 	"sync"
 	"time"
@@ -200,7 +201,7 @@ func buildProcessOrderSourceResponse(state *types.OrderState) *processorder.Proc
 // MakeProcessOrderSource implements the handler for the ProcessOrderSource HTTP source endpoint.
 type ProcessOrderSourceDependencies struct{}
 
-func MakeProcessOrderSource(_ context.Context, _ environment.ServiceEnvironment, _ *ProcessOrderSourceDependencies) (*ProcessOrderSource, error) {
+func MakeProcessOrderSource(_ context.Context, cfg *runtimecfg.HttpEndpointConfig, _ environment.ServiceEnvironment, _ *ProcessOrderSourceDependencies) (*ProcessOrderSource, error) {
 	const defaultTimeout = 5 * time.Second
 	return &ProcessOrderSource{timeout: defaultTimeout}, nil
 }

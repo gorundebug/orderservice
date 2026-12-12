@@ -34,16 +34,16 @@ type serviceEndpoints struct {
 func (endpoints *serviceEndpoints) initEndpoints(s *Service) error {
 	var err error
 
-	if endpoints.processOrder, endpoints.handlers.processOrder, err = endpoint.MakeEndpointConsumerProcessOrderSource(s.streams.processOrder, s.functions.endpointProcessOrderSource); err != nil {
+	if endpoints.processOrder, endpoints.handlers.processOrder, err = endpoint.MakeEndpointConsumerProcessOrderSource(s.streams.processOrder, s.functions.processOrder); err != nil {
 		return err
 	}
 
-	if endpoints.processOrderItemProcessOrderItem, err = endpoint.MakeEndpointConsumerProcessOrderItemSink(s.streams.processOrderItem, s.functions.endpointProcessOrderItemSink, func(ctx context.Context, req *processorderitem.ProcessOrderItemRequest) (*processorderitem.ProcessOrderItemResponse, error) {
+	if endpoints.processOrderItemProcessOrderItem, err = endpoint.MakeEndpointConsumerProcessOrderItemSink(s.streams.processOrderItem, s.functions.processOrderItem, func(ctx context.Context, req *processorderitem.ProcessOrderItemRequest) (*processorderitem.ProcessOrderItemResponse, error) {
 		return s.clients.inventoryServiceApiGrpcClient.ProcessOrderItem(ctx, req)
 	}); err != nil {
 		return err
 	}
-	if endpoints.publishOrderProcessedOrderProcessed, err = datasinkkafka.MakeSaramaKafkaEndpointConsumer[endpoint.OrderProcessedEndpointSinkHandlerState, *types2.OrderProcessed, error](s.streams.publishOrderProcessed, s.functions.endpointOrderProcessedEndpointSink); err != nil {
+	if endpoints.publishOrderProcessedOrderProcessed, err = datasinkkafka.MakeSaramaKafkaEndpointConsumer[endpoint.OrderProcessedEndpointSinkHandlerState, *types2.OrderProcessed, error](s.streams.publishOrderProcessed, s.functions.publishOrderProcessed); err != nil {
 		return err
 	}
 

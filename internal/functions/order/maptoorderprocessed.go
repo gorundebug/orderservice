@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -42,6 +43,6 @@ func (f *MapToOrderProcessed) Map(ctx context.Context, _ runtime.Stream, value *
 // shared mutable state here without external synchronization.
 type MapToOrderProcessedDependencies struct{}
 
-func MakeMapToOrderProcessed(ctx context.Context, env environment.ServiceEnvironment, _ *MapToOrderProcessedDependencies) (*MapToOrderProcessed, error) {
+func MakeMapToOrderProcessed(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *MapToOrderProcessedDependencies) (*MapToOrderProcessed, error) {
 	return &MapToOrderProcessed{}, nil
 }

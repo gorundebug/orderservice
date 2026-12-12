@@ -2,6 +2,7 @@ package endpoint
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	datasinkgrpc "github.com/gorundebug/servicelib/datasink/grpc"
 	"github.com/gorundebug/servicelib/runtime"
@@ -94,6 +95,6 @@ func (ep *ProcessOrderItemSink) EndRequest(ctx context.Context, sc datasinkgrpc.
 // MakeProcessOrderItemSink implements the handler for the ProcessOrderItem gRPC sink endpoint.
 type ProcessOrderItemSinkDependencies struct{}
 
-func MakeProcessOrderItemSink(ctx context.Context, env environment.ServiceEnvironment, _ *ProcessOrderItemSinkDependencies) (*ProcessOrderItemSink, error) {
+func MakeProcessOrderItemSink(ctx context.Context, cfg *runtimecfg.GrpcEndpointConfig, env environment.ServiceEnvironment, _ *ProcessOrderItemSinkDependencies) (*ProcessOrderItemSink, error) {
 	return &ProcessOrderItemSink{}, nil
 }

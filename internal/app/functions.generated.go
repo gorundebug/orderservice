@@ -8,21 +8,22 @@ import (
 
 	"github.com/gorundebug/servicelib/runtime"
 
+	config "github.com/gorundebug/orderservice/internal/config"
 	endpoint "github.com/gorundebug/orderservice/internal/functions/endpoint"
 	order "github.com/gorundebug/orderservice/internal/functions/order"
 )
 
 type serviceFunctions struct {
-	orderProcessOrderItems              *order.ProcessOrderItems
-	orderMapOrderItemResultToOrderState *order.MapOrderItemResultToOrderState
-	orderSoftDeadline                   *order.SoftDeadline
-	orderMapToOrderState                *order.MapToOrderState
-	orderMapToOrderProcessed            *order.MapToOrderProcessed
+	processOrderItems              *order.ProcessOrderItems
+	mapOrderItemResultToOrderState *order.MapOrderItemResultToOrderState
+	softDeadline                   *order.SoftDeadline
+	mapToOrderState                *order.MapToOrderState
+	mapToOrderProcessed            *order.MapToOrderProcessed
 
-	endpointProcessOrderSource *endpoint.ProcessOrderSource
+	processOrder *endpoint.ProcessOrderSource
 
-	endpointProcessOrderItemSink       *endpoint.ProcessOrderItemSink
-	endpointOrderProcessedEndpointSink *endpoint.OrderProcessedEndpointSink
+	processOrderItem      *endpoint.ProcessOrderItemSink
+	publishOrderProcessed *endpoint.OrderProcessedEndpointSink
 }
 
 type makerTaskGroup interface{ Go(func() error) }
@@ -51,10 +52,10 @@ func (g *serviceMakerGroup) Go(task func() error) {
 
 func (g *serviceMakerGroup) Wait() error { return g.group.Wait() }
 
-func (functions *serviceFunctions) initFunctions(ctx context.Context, env runtime.RuntimeEnvironment, makers *serviceMakers) error {
+func (functions *serviceFunctions) initFunctions(ctx context.Context, cfg *config.Config, env runtime.RuntimeEnvironment, makers *serviceMakers) error {
 
 	eg, egCtx := newServiceMakerGroup(ctx)
-	functions.scheduleFunctions(eg, egCtx, env, makers)
+	functions.scheduleFunctions(eg, egCtx, cfg, env, makers)
 	if err := eg.Wait(); err != nil {
 		return err
 	}
@@ -62,66 +63,66 @@ func (functions *serviceFunctions) initFunctions(ctx context.Context, env runtim
 	return nil
 }
 
-func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx context.Context, env runtime.RuntimeEnvironment, makers *serviceMakers) {
+func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx context.Context, cfg *config.Config, env runtime.RuntimeEnvironment, makers *serviceMakers) {
 
 	eg := tasks
 	egCtx := ctx
 
-	if makers.orderProcessOrderItemsMaker != nil {
+	if makers.processOrderItemsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.orderProcessOrderItems, err = makers.orderProcessOrderItemsMaker(egCtx, env)
+			functions.processOrderItems, err = makers.processOrderItemsMaker(egCtx, &cfg.Streams.ProcessOrderItems, env)
 			return err
 		})
 	}
-	if makers.orderMapOrderItemResultToOrderStateMaker != nil {
+	if makers.mapOrderItemResultToOrderStateMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.orderMapOrderItemResultToOrderState, err = makers.orderMapOrderItemResultToOrderStateMaker(egCtx, env)
+			functions.mapOrderItemResultToOrderState, err = makers.mapOrderItemResultToOrderStateMaker(egCtx, &cfg.Streams.MapOrderItemResultToOrderState, env)
 			return err
 		})
 	}
-	if makers.orderSoftDeadlineMaker != nil {
+	if makers.softDeadlineMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.orderSoftDeadline, err = makers.orderSoftDeadlineMaker(egCtx, env)
+			functions.softDeadline, err = makers.softDeadlineMaker(egCtx, &cfg.Streams.SoftDeadline, env)
 			return err
 		})
 	}
-	if makers.orderMapToOrderStateMaker != nil {
+	if makers.mapToOrderStateMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.orderMapToOrderState, err = makers.orderMapToOrderStateMaker(egCtx, env)
+			functions.mapToOrderState, err = makers.mapToOrderStateMaker(egCtx, &cfg.Streams.MapToOrderState, env)
 			return err
 		})
 	}
-	if makers.orderMapToOrderProcessedMaker != nil {
+	if makers.mapToOrderProcessedMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.orderMapToOrderProcessed, err = makers.orderMapToOrderProcessedMaker(egCtx, env)
-			return err
-		})
-	}
-
-	if makers.endpointProcessOrderSourceMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.endpointProcessOrderSource, err = makers.endpointProcessOrderSourceMaker(egCtx, env)
+			functions.mapToOrderProcessed, err = makers.mapToOrderProcessedMaker(egCtx, &cfg.Streams.MapToOrderProcessed, env)
 			return err
 		})
 	}
 
-	if makers.endpointProcessOrderItemSinkMaker != nil {
+	if makers.processOrderMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.endpointProcessOrderItemSink, err = makers.endpointProcessOrderItemSinkMaker(egCtx, env)
+			functions.processOrder, err = makers.processOrderMaker(egCtx, &cfg.Endpoints.ProcessOrder, env)
 			return err
 		})
 	}
-	if makers.endpointOrderProcessedEndpointSinkMaker != nil {
+
+	if makers.processOrderItemMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.endpointOrderProcessedEndpointSink, err = makers.endpointOrderProcessedEndpointSinkMaker(egCtx, env)
+			functions.processOrderItem, err = makers.processOrderItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, env)
+			return err
+		})
+	}
+	if makers.publishOrderProcessedMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.publishOrderProcessed, err = makers.publishOrderProcessedMaker(egCtx, &cfg.Endpoints.OrderProcessed, env)
 			return err
 		})
 	}

@@ -40,6 +40,6 @@ func (f *SoftDeadline) DelayError(_ context.Context, _ runtime.Stream, _ *types.
 // shared mutable state here without external synchronization.
 type SoftDeadlineDependencies struct{}
 
-func MakeSoftDeadline(ctx context.Context, env environment.ServiceEnvironment, _ *SoftDeadlineDependencies) (*SoftDeadline, error) {
+func MakeSoftDeadline(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment, _ *SoftDeadlineDependencies) (*SoftDeadline, error) {
 	return &SoftDeadline{}, nil
 }

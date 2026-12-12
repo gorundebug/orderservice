@@ -31,16 +31,16 @@ type serviceMakers struct {
 	httpMuxMaker                       func(context.Context, runtime.RuntimeEnvironment) (*http.ServeMux, error)
 	inventoryServiceApiGrpcClientMaker func(context.Context, *runtimecfg.GrpcDataConnectorConfig, runtime.RuntimeEnvironment) (*grpc.ClientConn, inventoryserviceapi.InventoryServiceApiClient, error)
 
-	orderProcessOrderItemsMaker              func(ctx context.Context, env environment.ServiceEnvironment) (*order.ProcessOrderItems, error)
-	orderMapOrderItemResultToOrderStateMaker func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapOrderItemResultToOrderState, error)
-	orderSoftDeadlineMaker                   func(ctx context.Context, env environment.ServiceEnvironment) (*order.SoftDeadline, error)
-	orderMapToOrderStateMaker                func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapToOrderState, error)
-	orderMapToOrderProcessedMaker            func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapToOrderProcessed, error)
+	processOrderItemsMaker              func(ctx context.Context, cfg *runtimecfg.FlatMapStreamConfig, env environment.ServiceEnvironment) (*order.ProcessOrderItems, error)
+	mapOrderItemResultToOrderStateMaker func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*order.MapOrderItemResultToOrderState, error)
+	softDeadlineMaker                   func(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment) (*order.SoftDeadline, error)
+	mapToOrderStateMaker                func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*order.MapToOrderState, error)
+	mapToOrderProcessedMaker            func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*order.MapToOrderProcessed, error)
 
-	endpointProcessOrderSourceMaker func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderSource, error)
+	processOrderMaker func(ctx context.Context, cfg *runtimecfg.HttpEndpointConfig, env environment.ServiceEnvironment) (*endpoint.ProcessOrderSource, error)
 
-	endpointProcessOrderItemSinkMaker       func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSink, error)
-	endpointOrderProcessedEndpointSinkMaker func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSink, error)
+	processOrderItemMaker      func(ctx context.Context, cfg *runtimecfg.GrpcEndpointConfig, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSink, error)
+	publishOrderProcessedMaker func(ctx context.Context, cfg *runtimecfg.KafkaEndpointConfig, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSink, error)
 }
 
 // A generated default injects no dependencies. When a maker declares any, only
@@ -110,70 +110,70 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 		}
 	}
 
-	if makers.orderProcessOrderItemsMaker == nil {
-		makers.orderProcessOrderItemsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.ProcessOrderItems, error) {
-			if err := requireNoDeclaredDependencies[order.ProcessOrderItemsDependencies]("orderProcessOrderItemsMaker uses the generated default, but ProcessOrderItemsDependencies declares fields that only application wiring can supply: install s.makers.orderProcessOrderItemsMaker, or remove the declared fields"); err != nil {
+	if makers.processOrderItemsMaker == nil {
+		makers.processOrderItemsMaker = func(ctx context.Context, cfg *runtimecfg.FlatMapStreamConfig, env environment.ServiceEnvironment) (*order.ProcessOrderItems, error) {
+			if err := requireNoDeclaredDependencies[order.ProcessOrderItemsDependencies]("processOrderItemsMaker uses the generated default, but ProcessOrderItemsDependencies declares fields that only application wiring can supply: install s.makers.processOrderItemsMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return order.MakeProcessOrderItems(ctx, env, nil)
+			return order.MakeProcessOrderItems(ctx, cfg, env, nil)
 		}
 	}
-	if makers.orderMapOrderItemResultToOrderStateMaker == nil {
-		makers.orderMapOrderItemResultToOrderStateMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapOrderItemResultToOrderState, error) {
-			if err := requireNoDeclaredDependencies[order.MapOrderItemResultToOrderStateDependencies]("orderMapOrderItemResultToOrderStateMaker uses the generated default, but MapOrderItemResultToOrderStateDependencies declares fields that only application wiring can supply: install s.makers.orderMapOrderItemResultToOrderStateMaker, or remove the declared fields"); err != nil {
+	if makers.mapOrderItemResultToOrderStateMaker == nil {
+		makers.mapOrderItemResultToOrderStateMaker = func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*order.MapOrderItemResultToOrderState, error) {
+			if err := requireNoDeclaredDependencies[order.MapOrderItemResultToOrderStateDependencies]("mapOrderItemResultToOrderStateMaker uses the generated default, but MapOrderItemResultToOrderStateDependencies declares fields that only application wiring can supply: install s.makers.mapOrderItemResultToOrderStateMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return order.MakeMapOrderItemResultToOrderState(ctx, env, nil)
+			return order.MakeMapOrderItemResultToOrderState(ctx, cfg, env, nil)
 		}
 	}
-	if makers.orderSoftDeadlineMaker == nil {
-		makers.orderSoftDeadlineMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.SoftDeadline, error) {
-			if err := requireNoDeclaredDependencies[order.SoftDeadlineDependencies]("orderSoftDeadlineMaker uses the generated default, but SoftDeadlineDependencies declares fields that only application wiring can supply: install s.makers.orderSoftDeadlineMaker, or remove the declared fields"); err != nil {
+	if makers.softDeadlineMaker == nil {
+		makers.softDeadlineMaker = func(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment) (*order.SoftDeadline, error) {
+			if err := requireNoDeclaredDependencies[order.SoftDeadlineDependencies]("softDeadlineMaker uses the generated default, but SoftDeadlineDependencies declares fields that only application wiring can supply: install s.makers.softDeadlineMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return order.MakeSoftDeadline(ctx, env, nil)
+			return order.MakeSoftDeadline(ctx, cfg, env, nil)
 		}
 	}
-	if makers.orderMapToOrderStateMaker == nil {
-		makers.orderMapToOrderStateMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapToOrderState, error) {
-			if err := requireNoDeclaredDependencies[order.MapToOrderStateDependencies]("orderMapToOrderStateMaker uses the generated default, but MapToOrderStateDependencies declares fields that only application wiring can supply: install s.makers.orderMapToOrderStateMaker, or remove the declared fields"); err != nil {
+	if makers.mapToOrderStateMaker == nil {
+		makers.mapToOrderStateMaker = func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*order.MapToOrderState, error) {
+			if err := requireNoDeclaredDependencies[order.MapToOrderStateDependencies]("mapToOrderStateMaker uses the generated default, but MapToOrderStateDependencies declares fields that only application wiring can supply: install s.makers.mapToOrderStateMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return order.MakeMapToOrderState(ctx, env, nil)
+			return order.MakeMapToOrderState(ctx, cfg, env, nil)
 		}
 	}
-	if makers.orderMapToOrderProcessedMaker == nil {
-		makers.orderMapToOrderProcessedMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*order.MapToOrderProcessed, error) {
-			if err := requireNoDeclaredDependencies[order.MapToOrderProcessedDependencies]("orderMapToOrderProcessedMaker uses the generated default, but MapToOrderProcessedDependencies declares fields that only application wiring can supply: install s.makers.orderMapToOrderProcessedMaker, or remove the declared fields"); err != nil {
+	if makers.mapToOrderProcessedMaker == nil {
+		makers.mapToOrderProcessedMaker = func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*order.MapToOrderProcessed, error) {
+			if err := requireNoDeclaredDependencies[order.MapToOrderProcessedDependencies]("mapToOrderProcessedMaker uses the generated default, but MapToOrderProcessedDependencies declares fields that only application wiring can supply: install s.makers.mapToOrderProcessedMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return order.MakeMapToOrderProcessed(ctx, env, nil)
-		}
-	}
-
-	if makers.endpointProcessOrderSourceMaker == nil {
-		makers.endpointProcessOrderSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderSource, error) {
-			if err := requireNoDeclaredDependencies[endpoint.ProcessOrderSourceDependencies]("endpointProcessOrderSourceMaker uses the generated default, but ProcessOrderSourceDependencies declares fields that only application wiring can supply: install s.makers.endpointProcessOrderSourceMaker, or remove the declared fields"); err != nil {
-				return nil, err
-			}
-			return endpoint.MakeProcessOrderSource(ctx, env, nil)
+			return order.MakeMapToOrderProcessed(ctx, cfg, env, nil)
 		}
 	}
 
-	if makers.endpointProcessOrderItemSinkMaker == nil {
-		makers.endpointProcessOrderItemSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSink, error) {
-			if err := requireNoDeclaredDependencies[endpoint.ProcessOrderItemSinkDependencies]("endpointProcessOrderItemSinkMaker uses the generated default, but ProcessOrderItemSinkDependencies declares fields that only application wiring can supply: install s.makers.endpointProcessOrderItemSinkMaker, or remove the declared fields"); err != nil {
+	if makers.processOrderMaker == nil {
+		makers.processOrderMaker = func(ctx context.Context, cfg *runtimecfg.HttpEndpointConfig, env environment.ServiceEnvironment) (*endpoint.ProcessOrderSource, error) {
+			if err := requireNoDeclaredDependencies[endpoint.ProcessOrderSourceDependencies]("processOrderMaker uses the generated default, but ProcessOrderSourceDependencies declares fields that only application wiring can supply: install s.makers.processOrderMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return endpoint.MakeProcessOrderItemSink(ctx, env, nil)
+			return endpoint.MakeProcessOrderSource(ctx, cfg, env, nil)
 		}
 	}
-	if makers.endpointOrderProcessedEndpointSinkMaker == nil {
-		makers.endpointOrderProcessedEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSink, error) {
-			if err := requireNoDeclaredDependencies[endpoint.OrderProcessedEndpointSinkDependencies]("endpointOrderProcessedEndpointSinkMaker uses the generated default, but OrderProcessedEndpointSinkDependencies declares fields that only application wiring can supply: install s.makers.endpointOrderProcessedEndpointSinkMaker, or remove the declared fields"); err != nil {
+
+	if makers.processOrderItemMaker == nil {
+		makers.processOrderItemMaker = func(ctx context.Context, cfg *runtimecfg.GrpcEndpointConfig, env environment.ServiceEnvironment) (*endpoint.ProcessOrderItemSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.ProcessOrderItemSinkDependencies]("processOrderItemMaker uses the generated default, but ProcessOrderItemSinkDependencies declares fields that only application wiring can supply: install s.makers.processOrderItemMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return endpoint.MakeOrderProcessedEndpointSink(ctx, env, nil)
+			return endpoint.MakeProcessOrderItemSink(ctx, cfg, env, nil)
+		}
+	}
+	if makers.publishOrderProcessedMaker == nil {
+		makers.publishOrderProcessedMaker = func(ctx context.Context, cfg *runtimecfg.KafkaEndpointConfig, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.OrderProcessedEndpointSinkDependencies]("publishOrderProcessedMaker uses the generated default, but OrderProcessedEndpointSinkDependencies declares fields that only application wiring can supply: install s.makers.publishOrderProcessedMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
+			return endpoint.MakeOrderProcessedEndpointSink(ctx, cfg, env, nil)
 		}
 	}
 

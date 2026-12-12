@@ -37,20 +37,20 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.splitPipeline, err = transformation.Split[*types.Order](&cfg.Streams.SplitPipeline, streams.processOrder); err != nil {
 		return err
 	}
-	if streams.processOrderItems, err = transformation.FlatMap[*types.Order, *types2.OrderItem](&cfg.Streams.ProcessOrderItems, streams.splitPipeline.AddStream(), functions.orderProcessOrderItems); err != nil {
+	if streams.processOrderItems, err = transformation.FlatMap[*types.Order, *types2.OrderItem](&cfg.Streams.ProcessOrderItems, streams.splitPipeline.AddStream(), functions.processOrderItems); err != nil {
 		return err
 	}
 	if streams.processOrderItem, err = transformation.SinkWithResult[*types2.OrderItem, *types2.OrderItemResult, *types.OrderState](&cfg.Streams.ProcessOrderItem, streams.processOrderItems); err != nil {
 		return err
 	}
 	streams.processOrderItemError = streams.processOrderItem.GetErrorStream()
-	if streams.mapOrderItemResultToOrderState, err = transformation.Map[*types2.OrderItemResult, *types.OrderState](&cfg.Streams.MapOrderItemResultToOrderState, streams.processOrderItem, functions.orderMapOrderItemResultToOrderState); err != nil {
+	if streams.mapOrderItemResultToOrderState, err = transformation.Map[*types2.OrderItemResult, *types.OrderState](&cfg.Streams.MapOrderItemResultToOrderState, streams.processOrderItem, functions.mapOrderItemResultToOrderState); err != nil {
 		return err
 	}
-	if streams.softDeadline, err = transformation.Delay[*types.Order](&cfg.Streams.SoftDeadline, streams.splitPipeline.AddStream(), functions.orderSoftDeadline); err != nil {
+	if streams.softDeadline, err = transformation.Delay[*types.Order](&cfg.Streams.SoftDeadline, streams.splitPipeline.AddStream(), functions.softDeadline); err != nil {
 		return err
 	}
-	if streams.mapToOrderState, err = transformation.Map[*types.Order, *types.OrderState](&cfg.Streams.MapToOrderState, streams.softDeadline, functions.orderMapToOrderState); err != nil {
+	if streams.mapToOrderState, err = transformation.Map[*types.Order, *types.OrderState](&cfg.Streams.MapToOrderState, streams.softDeadline, functions.mapToOrderState); err != nil {
 		return err
 	}
 	if streams.mergeResults, err = transformation.Merge[*types.OrderState](&cfg.Streams.MergeResults, streams.mapToOrderState, streams.mapOrderItemResultToOrderState, streams.processOrderItemError); err != nil {
@@ -59,7 +59,7 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.splitOrderResult, err = transformation.Split[*types.OrderState](&cfg.Streams.SplitOrderResult, streams.mergeResults); err != nil {
 		return err
 	}
-	if streams.mapToOrderProcessed, err = transformation.Map[*types.OrderState, *types2.OrderProcessed](&cfg.Streams.MapToOrderProcessed, streams.splitOrderResult.AddStream(), functions.orderMapToOrderProcessed); err != nil {
+	if streams.mapToOrderProcessed, err = transformation.Map[*types.OrderState, *types2.OrderProcessed](&cfg.Streams.MapToOrderProcessed, streams.splitOrderResult.AddStream(), functions.mapToOrderProcessed); err != nil {
 		return err
 	}
 	if streams.publishOrderProcessed, err = transformation.Sink[*types2.OrderProcessed, error](&cfg.Streams.PublishOrderProcessed, streams.mapToOrderProcessed); err != nil {
