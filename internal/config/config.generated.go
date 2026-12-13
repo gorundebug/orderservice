@@ -48,68 +48,82 @@ const (
 
 type Config struct {
 	Services struct {
-		OrderService cfg.ServiceConfig `yaml:"orderService" mapstructure:"orderService"`
-	} `yaml:"services" mapstructure:"services"`
+		OrderService cfg.ServiceConfig `yaml:"orderService" mapstructure:"orderService" json:"orderService"`
+	} `yaml:"services" mapstructure:"services" json:"services"`
 
 	Streams struct {
-		MapOrderItemResultToOrderState cfg.MapStreamConfig     `yaml:"mapOrderItemResultToOrderState" mapstructure:"mapOrderItemResultToOrderState"`
-		MapToOrderProcessed            cfg.MapStreamConfig     `yaml:"mapToOrderProcessed" mapstructure:"mapToOrderProcessed"`
-		MapToOrderState                cfg.MapStreamConfig     `yaml:"mapToOrderState" mapstructure:"mapToOrderState"`
-		MergeResults                   cfg.MergeStreamConfig   `yaml:"mergeResults" mapstructure:"mergeResults"`
-		ProcessOrder                   cfg.InputStreamConfig   `yaml:"processOrder" mapstructure:"processOrder"`
-		ProcessOrderItem               cfg.SinkStreamConfig    `yaml:"processOrderItem" mapstructure:"processOrderItem"`
-		ProcessOrderItems              cfg.FlatMapStreamConfig `yaml:"processOrderItems" mapstructure:"processOrderItems"`
-		PublishOrderProcessed          cfg.SinkStreamConfig    `yaml:"publishOrderProcessed" mapstructure:"publishOrderProcessed"`
-		SoftDeadline                   cfg.DelayStreamConfig   `yaml:"softDeadline" mapstructure:"softDeadline"`
-		SplitOrderResult               cfg.SplitStreamConfig   `yaml:"splitOrderResult" mapstructure:"splitOrderResult"`
-		SplitPipeline                  cfg.SplitStreamConfig   `yaml:"splitPipeline" mapstructure:"splitPipeline"`
-	} `yaml:"streams" mapstructure:"streams"`
+		MapOrderItemResultToOrderState cfg.MapStreamConfig     `yaml:"mapOrderItemResultToOrderState" mapstructure:"mapOrderItemResultToOrderState" json:"mapOrderItemResultToOrderState"`
+		MapToOrderProcessed            cfg.MapStreamConfig     `yaml:"mapToOrderProcessed" mapstructure:"mapToOrderProcessed" json:"mapToOrderProcessed"`
+		MapToOrderState                cfg.MapStreamConfig     `yaml:"mapToOrderState" mapstructure:"mapToOrderState" json:"mapToOrderState"`
+		MergeResults                   cfg.MergeStreamConfig   `yaml:"mergeResults" mapstructure:"mergeResults" json:"mergeResults"`
+		ProcessOrder                   cfg.InputStreamConfig   `yaml:"processOrder" mapstructure:"processOrder" json:"processOrder"`
+		ProcessOrderItem               cfg.SinkStreamConfig    `yaml:"processOrderItem" mapstructure:"processOrderItem" json:"processOrderItem"`
+		ProcessOrderItems              cfg.FlatMapStreamConfig `yaml:"processOrderItems" mapstructure:"processOrderItems" json:"processOrderItems"`
+		PublishOrderProcessed          cfg.SinkStreamConfig    `yaml:"publishOrderProcessed" mapstructure:"publishOrderProcessed" json:"publishOrderProcessed"`
+		SoftDeadline                   cfg.DelayStreamConfig   `yaml:"softDeadline" mapstructure:"softDeadline" json:"softDeadline"`
+		SplitOrderResult               cfg.SplitStreamConfig   `yaml:"splitOrderResult" mapstructure:"splitOrderResult" json:"splitOrderResult"`
+		SplitPipeline                  cfg.SplitStreamConfig   `yaml:"splitPipeline" mapstructure:"splitPipeline" json:"splitPipeline"`
+	} `yaml:"streams" mapstructure:"streams" json:"streams"`
 
 	DataConnectors struct {
-		InventoryServiceApi cfg.GrpcDataConnectorConfig  `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-		OrderEvents         cfg.KafkaDataConnectorConfig `yaml:"orderEvents" mapstructure:"orderEvents"`
-		OrderServiceApi     cfg.HttpDataConnectorConfig  `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
-	} `yaml:"dataConnectors" mapstructure:"dataConnectors"`
+		InventoryServiceApi cfg.GrpcDataConnectorConfig  `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+		OrderEvents         cfg.KafkaDataConnectorConfig `yaml:"orderEvents" mapstructure:"orderEvents" json:"orderEvents"`
+		OrderServiceApi     cfg.HttpDataConnectorConfig  `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
+	} `yaml:"dataConnectors" mapstructure:"dataConnectors" json:"dataConnectors"`
 
 	Endpoints struct {
-		OrderProcessed cfg.KafkaEndpointConfig `yaml:"orderProcessed" mapstructure:"orderProcessed"`
+		OrderProcessed cfg.KafkaEndpointConfig `yaml:"orderProcessed" mapstructure:"orderProcessed" json:"orderProcessed"`
 
-		ProcessOrder cfg.HttpEndpointConfig `yaml:"processOrder" mapstructure:"processOrder"`
+		ProcessOrder cfg.HttpEndpointConfig `yaml:"processOrder" mapstructure:"processOrder" json:"processOrder"`
 
-		ProcessOrderItem cfg.GrpcEndpointConfig `yaml:"processOrderItem" mapstructure:"processOrderItem"`
-	} `yaml:"endpoints" mapstructure:"endpoints"`
+		ProcessOrderItem cfg.GrpcEndpointConfig `yaml:"processOrderItem" mapstructure:"processOrderItem" json:"processOrderItem"`
+	} `yaml:"endpoints" mapstructure:"endpoints" json:"endpoints"`
 
 	Pools struct {
-		DefaultPool cfg.PoolConfig `yaml:"defaultPool" mapstructure:"defaultPool"`
-	} `yaml:"pools" mapstructure:"pools"`
+		DefaultPool cfg.PoolConfig `yaml:"defaultPool" mapstructure:"defaultPool" json:"defaultPool"`
+	} `yaml:"pools" mapstructure:"pools" json:"pools"`
 
 	Links struct {
-		MergeResultsToSplitOrderResult   cfg.LinkConfig `yaml:"mergeResultsToSplitOrderResult" mapstructure:"mergeResultsToSplitOrderResult"`
-		ProcessOrderToSplitPipeline      cfg.LinkConfig `yaml:"processOrderToSplitPipeline" mapstructure:"processOrderToSplitPipeline"`
-		SplitPipelineToProcessOrderItems cfg.LinkConfig `yaml:"splitPipelineToProcessOrderItems" mapstructure:"splitPipelineToProcessOrderItems"`
-		SplitPipelineToSoftDeadline      cfg.LinkConfig `yaml:"splitPipelineToSoftDeadline" mapstructure:"splitPipelineToSoftDeadline"`
-	} `yaml:"links" mapstructure:"links"`
+		MergeResultsToSplitOrderResult   cfg.LinkConfig `yaml:"mergeResultsToSplitOrderResult" mapstructure:"mergeResultsToSplitOrderResult" json:"mergeResultsToSplitOrderResult"`
+		ProcessOrderToSplitPipeline      cfg.LinkConfig `yaml:"processOrderToSplitPipeline" mapstructure:"processOrderToSplitPipeline" json:"processOrderToSplitPipeline"`
+		SplitPipelineToProcessOrderItems cfg.LinkConfig `yaml:"splitPipelineToProcessOrderItems" mapstructure:"splitPipelineToProcessOrderItems" json:"splitPipelineToProcessOrderItems"`
+		SplitPipelineToSoftDeadline      cfg.LinkConfig `yaml:"splitPipelineToSoftDeadline" mapstructure:"splitPipelineToSoftDeadline" json:"splitPipelineToSoftDeadline"`
+	} `yaml:"links" mapstructure:"links" json:"links"`
 
 	Modules struct {
-		InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-		Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model"`
-		OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
-	} `yaml:"modules" mapstructure:"modules"`
+		InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+		Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model" json:"model"`
+		OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
+	} `yaml:"modules" mapstructure:"modules" json:"modules"`
 
 	Types struct {
-		Order           cfg.TypeConfig `yaml:"order" mapstructure:"order"`
-		OrderItem       cfg.TypeConfig `yaml:"orderItem" mapstructure:"orderItem"`
-		OrderItemResult cfg.TypeConfig `yaml:"orderItemResult" mapstructure:"orderItemResult"`
-		OrderProcessed  cfg.TypeConfig `yaml:"orderProcessed" mapstructure:"orderProcessed"`
-		OrderState      cfg.TypeConfig `yaml:"orderState" mapstructure:"orderState"`
-	} `yaml:"types" mapstructure:"types"`
+		Order           cfg.TypeConfig `yaml:"order" mapstructure:"order" json:"order"`
+		OrderItem       cfg.TypeConfig `yaml:"orderItem" mapstructure:"orderItem" json:"orderItem"`
+		OrderItemResult cfg.TypeConfig `yaml:"orderItemResult" mapstructure:"orderItemResult" json:"orderItemResult"`
+		OrderProcessed  cfg.TypeConfig `yaml:"orderProcessed" mapstructure:"orderProcessed" json:"orderProcessed"`
+		OrderState      cfg.TypeConfig `yaml:"orderState" mapstructure:"orderState" json:"orderState"`
+	} `yaml:"types" mapstructure:"types" json:"types"`
 
-	Custom     CustomConfig           `yaml:",inline" mapstructure:",squash"`
-	Properties map[string]interface{} `yaml:",inline" mapstructure:",remain"`
+	Custom             CustomConfig `yaml:",inline" mapstructure:",squash" json:"custom"`
+	cfg.PropertyHolder `yaml:"-" mapstructure:"-" json:"-"`
 }
 
-func (c *Config) GetProperty(name string) interface{} {
-	return c.Properties[name]
+func (c *Config) UnmarshalJSON(data []byte) error {
+	type fields Config
+	return cfg.DecodeConfigurationJSON(data, (*fields)(c))
+}
+func (c Config) MarshalJSON() ([]byte, error) {
+	type fields Config
+	return cfg.EncodeConfigurationJSON(fields(c), c.Properties())
+}
+
+func (c *Config) UnmarshalYAML(unmarshal func(any) error) error {
+	type fields Config
+	return cfg.DecodeConfigurationYAML(unmarshal, (*fields)(c))
+}
+func (c Config) MarshalYAML() (any, error) {
+	type fields Config
+	return cfg.EncodeConfigurationYAML(fields(c), c.Properties())
 }
 
 func (c *Config) GetServices() []*cfg.ServiceConfig {
@@ -492,7 +506,7 @@ func (c *Config) applySoftDeadlineDuration() error {
 func MakeConfig() *Config {
 	return &Config{
 		Services: struct {
-			OrderService cfg.ServiceConfig `yaml:"orderService" mapstructure:"orderService"`
+			OrderService cfg.ServiceConfig `yaml:"orderService" mapstructure:"orderService" json:"orderService"`
 		}{
 			OrderService: cfg.ServiceConfig{
 				ID:    orderServiceServiceID,
@@ -517,17 +531,17 @@ func MakeConfig() *Config {
 			},
 		},
 		Streams: struct {
-			MapOrderItemResultToOrderState cfg.MapStreamConfig     `yaml:"mapOrderItemResultToOrderState" mapstructure:"mapOrderItemResultToOrderState"`
-			MapToOrderProcessed            cfg.MapStreamConfig     `yaml:"mapToOrderProcessed" mapstructure:"mapToOrderProcessed"`
-			MapToOrderState                cfg.MapStreamConfig     `yaml:"mapToOrderState" mapstructure:"mapToOrderState"`
-			MergeResults                   cfg.MergeStreamConfig   `yaml:"mergeResults" mapstructure:"mergeResults"`
-			ProcessOrder                   cfg.InputStreamConfig   `yaml:"processOrder" mapstructure:"processOrder"`
-			ProcessOrderItem               cfg.SinkStreamConfig    `yaml:"processOrderItem" mapstructure:"processOrderItem"`
-			ProcessOrderItems              cfg.FlatMapStreamConfig `yaml:"processOrderItems" mapstructure:"processOrderItems"`
-			PublishOrderProcessed          cfg.SinkStreamConfig    `yaml:"publishOrderProcessed" mapstructure:"publishOrderProcessed"`
-			SoftDeadline                   cfg.DelayStreamConfig   `yaml:"softDeadline" mapstructure:"softDeadline"`
-			SplitOrderResult               cfg.SplitStreamConfig   `yaml:"splitOrderResult" mapstructure:"splitOrderResult"`
-			SplitPipeline                  cfg.SplitStreamConfig   `yaml:"splitPipeline" mapstructure:"splitPipeline"`
+			MapOrderItemResultToOrderState cfg.MapStreamConfig     `yaml:"mapOrderItemResultToOrderState" mapstructure:"mapOrderItemResultToOrderState" json:"mapOrderItemResultToOrderState"`
+			MapToOrderProcessed            cfg.MapStreamConfig     `yaml:"mapToOrderProcessed" mapstructure:"mapToOrderProcessed" json:"mapToOrderProcessed"`
+			MapToOrderState                cfg.MapStreamConfig     `yaml:"mapToOrderState" mapstructure:"mapToOrderState" json:"mapToOrderState"`
+			MergeResults                   cfg.MergeStreamConfig   `yaml:"mergeResults" mapstructure:"mergeResults" json:"mergeResults"`
+			ProcessOrder                   cfg.InputStreamConfig   `yaml:"processOrder" mapstructure:"processOrder" json:"processOrder"`
+			ProcessOrderItem               cfg.SinkStreamConfig    `yaml:"processOrderItem" mapstructure:"processOrderItem" json:"processOrderItem"`
+			ProcessOrderItems              cfg.FlatMapStreamConfig `yaml:"processOrderItems" mapstructure:"processOrderItems" json:"processOrderItems"`
+			PublishOrderProcessed          cfg.SinkStreamConfig    `yaml:"publishOrderProcessed" mapstructure:"publishOrderProcessed" json:"publishOrderProcessed"`
+			SoftDeadline                   cfg.DelayStreamConfig   `yaml:"softDeadline" mapstructure:"softDeadline" json:"softDeadline"`
+			SplitOrderResult               cfg.SplitStreamConfig   `yaml:"splitOrderResult" mapstructure:"splitOrderResult" json:"splitOrderResult"`
+			SplitPipeline                  cfg.SplitStreamConfig   `yaml:"splitPipeline" mapstructure:"splitPipeline" json:"splitPipeline"`
 		}{
 			MapOrderItemResultToOrderState: cfg.MapStreamConfig{
 				ID:                  mapOrderItemResultToOrderStateStreamID,
@@ -666,9 +680,9 @@ func MakeConfig() *Config {
 			},
 		},
 		DataConnectors: struct {
-			InventoryServiceApi cfg.GrpcDataConnectorConfig  `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-			OrderEvents         cfg.KafkaDataConnectorConfig `yaml:"orderEvents" mapstructure:"orderEvents"`
-			OrderServiceApi     cfg.HttpDataConnectorConfig  `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
+			InventoryServiceApi cfg.GrpcDataConnectorConfig  `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+			OrderEvents         cfg.KafkaDataConnectorConfig `yaml:"orderEvents" mapstructure:"orderEvents" json:"orderEvents"`
+			OrderServiceApi     cfg.HttpDataConnectorConfig  `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
 		}{
 			InventoryServiceApi: cfg.GrpcDataConnectorConfig{
 				ID:               inventoryServiceApiConnectorID,
@@ -698,9 +712,9 @@ func MakeConfig() *Config {
 			},
 		},
 		Endpoints: struct {
-			OrderProcessed   cfg.KafkaEndpointConfig `yaml:"orderProcessed" mapstructure:"orderProcessed"`
-			ProcessOrder     cfg.HttpEndpointConfig  `yaml:"processOrder" mapstructure:"processOrder"`
-			ProcessOrderItem cfg.GrpcEndpointConfig  `yaml:"processOrderItem" mapstructure:"processOrderItem"`
+			OrderProcessed   cfg.KafkaEndpointConfig `yaml:"orderProcessed" mapstructure:"orderProcessed" json:"orderProcessed"`
+			ProcessOrder     cfg.HttpEndpointConfig  `yaml:"processOrder" mapstructure:"processOrder" json:"processOrder"`
+			ProcessOrderItem cfg.GrpcEndpointConfig  `yaml:"processOrderItem" mapstructure:"processOrderItem" json:"processOrderItem"`
 		}{
 			OrderProcessed: cfg.KafkaEndpointConfig{
 				ID:                  orderProcessedEndpointID,
@@ -740,7 +754,7 @@ func MakeConfig() *Config {
 			},
 		},
 		Pools: struct {
-			DefaultPool cfg.PoolConfig `yaml:"defaultPool" mapstructure:"defaultPool"`
+			DefaultPool cfg.PoolConfig `yaml:"defaultPool" mapstructure:"defaultPool" json:"defaultPool"`
 		}{
 			DefaultPool: cfg.PoolConfig{
 				Name:           "Default Pool",
@@ -748,10 +762,10 @@ func MakeConfig() *Config {
 			},
 		},
 		Links: struct {
-			MergeResultsToSplitOrderResult   cfg.LinkConfig `yaml:"mergeResultsToSplitOrderResult" mapstructure:"mergeResultsToSplitOrderResult"`
-			ProcessOrderToSplitPipeline      cfg.LinkConfig `yaml:"processOrderToSplitPipeline" mapstructure:"processOrderToSplitPipeline"`
-			SplitPipelineToProcessOrderItems cfg.LinkConfig `yaml:"splitPipelineToProcessOrderItems" mapstructure:"splitPipelineToProcessOrderItems"`
-			SplitPipelineToSoftDeadline      cfg.LinkConfig `yaml:"splitPipelineToSoftDeadline" mapstructure:"splitPipelineToSoftDeadline"`
+			MergeResultsToSplitOrderResult   cfg.LinkConfig `yaml:"mergeResultsToSplitOrderResult" mapstructure:"mergeResultsToSplitOrderResult" json:"mergeResultsToSplitOrderResult"`
+			ProcessOrderToSplitPipeline      cfg.LinkConfig `yaml:"processOrderToSplitPipeline" mapstructure:"processOrderToSplitPipeline" json:"processOrderToSplitPipeline"`
+			SplitPipelineToProcessOrderItems cfg.LinkConfig `yaml:"splitPipelineToProcessOrderItems" mapstructure:"splitPipelineToProcessOrderItems" json:"splitPipelineToProcessOrderItems"`
+			SplitPipelineToSoftDeadline      cfg.LinkConfig `yaml:"splitPipelineToSoftDeadline" mapstructure:"splitPipelineToSoftDeadline" json:"splitPipelineToSoftDeadline"`
 		}{
 			MergeResultsToSplitOrderResult: cfg.LinkConfig{
 				From: mergeResultsStreamID,
@@ -764,30 +778,30 @@ func MakeConfig() *Config {
 				From: processOrderStreamID,
 				To:   splitPipelineStreamID,
 				CallSemantics: &cfg.CallSemanticsGroup{
-					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
+					TaskPool: &cfg.TaskPoolCallSemanticsConfig{
+						PoolName: "Default Pool",
+					},
 				},
 			},
 			SplitPipelineToProcessOrderItems: cfg.LinkConfig{
 				From: splitPipelineStreamID,
 				To:   processOrderItemsStreamID,
 				CallSemantics: &cfg.CallSemanticsGroup{
-					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
+					ParallelCall: &cfg.ParallelCallSemanticsConfig{},
 				},
 			},
 			SplitPipelineToSoftDeadline: cfg.LinkConfig{
 				From: splitPipelineStreamID,
 				To:   softDeadlineStreamID,
 				CallSemantics: &cfg.CallSemanticsGroup{
-					FunctionCall: &cfg.FunctionCallSemanticsConfig{
-						Async: true,
-					},
+					ParallelCall: &cfg.ParallelCallSemanticsConfig{},
 				},
 			},
 		},
 		Modules: struct {
-			InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-			Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model"`
-			OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
+			InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+			Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model" json:"model"`
+			OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
 		}{
 			InventoryServiceApi: cfg.ModuleConfig{
 				Name: "inventory_service_api",
@@ -803,11 +817,11 @@ func MakeConfig() *Config {
 			},
 		},
 		Types: struct {
-			Order           cfg.TypeConfig `yaml:"order" mapstructure:"order"`
-			OrderItem       cfg.TypeConfig `yaml:"orderItem" mapstructure:"orderItem"`
-			OrderItemResult cfg.TypeConfig `yaml:"orderItemResult" mapstructure:"orderItemResult"`
-			OrderProcessed  cfg.TypeConfig `yaml:"orderProcessed" mapstructure:"orderProcessed"`
-			OrderState      cfg.TypeConfig `yaml:"orderState" mapstructure:"orderState"`
+			Order           cfg.TypeConfig `yaml:"order" mapstructure:"order" json:"order"`
+			OrderItem       cfg.TypeConfig `yaml:"orderItem" mapstructure:"orderItem" json:"orderItem"`
+			OrderItemResult cfg.TypeConfig `yaml:"orderItemResult" mapstructure:"orderItemResult" json:"orderItemResult"`
+			OrderProcessed  cfg.TypeConfig `yaml:"orderProcessed" mapstructure:"orderProcessed" json:"orderProcessed"`
+			OrderState      cfg.TypeConfig `yaml:"orderState" mapstructure:"orderState" json:"orderState"`
 		}{
 			Order: cfg.TypeConfig{
 				Name:             "Order",

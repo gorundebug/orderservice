@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"fmt"
 	"sync/atomic"
 	"time"
 
@@ -45,10 +46,22 @@ func MakeSoftDeadline(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, en
 	f := &SoftDeadline{}
 	f.durationMillis.Store(int64(cfg.Duration))
 	streamID := cfg.ID
-	env.RegisterConfigListener(func(snapshot *runtimecfg.RuntimeConfig) {
-		if updated, ok := snapshot.GetStreamConfigByID(streamID).(*runtimecfg.DelayStreamConfig); ok {
-			f.durationMillis.Store(int64(updated.Duration))
+	parseDuration := func(snapshot *runtimecfg.RuntimeConfig) (int64, error) {
+		updated, ok := snapshot.GetStreamConfigByID(streamID).(*runtimecfg.DelayStreamConfig)
+		if !ok {
+			return 0, fmt.Errorf("delay stream %d missing or changed type", streamID)
 		}
+		return int64(updated.Duration), nil
+	}
+	env.RegisterConfigListener(environment.ConfigListenerFuncs{
+		Verify: func(snapshot *runtimecfg.RuntimeConfig) error { _, err := parseDuration(snapshot); return err },
+		Apply: func(snapshot *runtimecfg.RuntimeConfig) {
+			duration, err := parseDuration(snapshot)
+			if err != nil {
+				panic(fmt.Errorf("ApplyConfig: verified config failed parsing: %w", err))
+			}
+			f.durationMillis.Store(duration)
+		},
 	})
 	return f, nil
 }

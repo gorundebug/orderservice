@@ -71,35 +71,35 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.processOrderItemsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.processOrderItems, err = makers.processOrderItemsMaker(egCtx, &cfg.Streams.ProcessOrderItems, env)
+			functions.processOrderItems, err = makers.processOrderItemsMaker(egCtx, &cfg.Streams.ProcessOrderItems, runtime.StreamMakerEnvironment(env, &cfg.Streams.ProcessOrderItems))
 			return err
 		})
 	}
 	if makers.mapOrderItemResultToOrderStateMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.mapOrderItemResultToOrderState, err = makers.mapOrderItemResultToOrderStateMaker(egCtx, &cfg.Streams.MapOrderItemResultToOrderState, env)
+			functions.mapOrderItemResultToOrderState, err = makers.mapOrderItemResultToOrderStateMaker(egCtx, &cfg.Streams.MapOrderItemResultToOrderState, runtime.StreamMakerEnvironment(env, &cfg.Streams.MapOrderItemResultToOrderState))
 			return err
 		})
 	}
 	if makers.softDeadlineMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.softDeadline, err = makers.softDeadlineMaker(egCtx, &cfg.Streams.SoftDeadline, env)
+			functions.softDeadline, err = makers.softDeadlineMaker(egCtx, &cfg.Streams.SoftDeadline, runtime.StreamMakerEnvironment(env, &cfg.Streams.SoftDeadline))
 			return err
 		})
 	}
 	if makers.mapToOrderStateMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.mapToOrderState, err = makers.mapToOrderStateMaker(egCtx, &cfg.Streams.MapToOrderState, env)
+			functions.mapToOrderState, err = makers.mapToOrderStateMaker(egCtx, &cfg.Streams.MapToOrderState, runtime.StreamMakerEnvironment(env, &cfg.Streams.MapToOrderState))
 			return err
 		})
 	}
 	if makers.mapToOrderProcessedMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.mapToOrderProcessed, err = makers.mapToOrderProcessedMaker(egCtx, &cfg.Streams.MapToOrderProcessed, env)
+			functions.mapToOrderProcessed, err = makers.mapToOrderProcessedMaker(egCtx, &cfg.Streams.MapToOrderProcessed, runtime.StreamMakerEnvironment(env, &cfg.Streams.MapToOrderProcessed))
 			return err
 		})
 	}
@@ -107,7 +107,7 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.processOrderMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.processOrder, err = makers.processOrderMaker(egCtx, &cfg.Endpoints.ProcessOrder, env)
+			functions.processOrder, err = makers.processOrderMaker(egCtx, &cfg.Endpoints.ProcessOrder, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.ProcessOrder))
 			return err
 		})
 	}
@@ -115,14 +115,14 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.processOrderItemMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.processOrderItem, err = makers.processOrderItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, env)
+			functions.processOrderItem, err = makers.processOrderItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.ProcessOrderItem))
 			return err
 		})
 	}
 	if makers.publishOrderProcessedMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.publishOrderProcessed, err = makers.publishOrderProcessedMaker(egCtx, &cfg.Endpoints.OrderProcessed, env)
+			functions.publishOrderProcessed, err = makers.publishOrderProcessedMaker(egCtx, &cfg.Endpoints.OrderProcessed, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.OrderProcessed))
 			return err
 		})
 	}
