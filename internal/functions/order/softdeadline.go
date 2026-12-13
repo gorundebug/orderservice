@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"sync/atomic"
 	"time"
 
 	"github.com/gorundebug/servicelib/runtime"
@@ -15,11 +16,12 @@ import (
 var _ transformation.DelayFunction[*types.Order] = (*SoftDeadline)(nil)
 
 // SoftDeadline
-type SoftDeadline struct{}
+type SoftDeadline struct {
+	durationMillis atomic.Int64
+}
 
-func (f *SoftDeadline) Duration(ctx context.Context, stream runtime.Stream, _ *types.Order) time.Duration {
-	cfg := stream.GetConfig().(*runtimecfg.DelayStreamConfig)
-	margin := time.Duration(cfg.Duration) * time.Millisecond
+func (f *SoftDeadline) Duration(ctx context.Context, _ runtime.Stream, _ *types.Order) time.Duration {
+	margin := time.Duration(f.durationMillis.Load()) * time.Millisecond
 	deadline, ok := ctx.Deadline()
 	if !ok {
 		return margin
@@ -35,11 +37,18 @@ func (f *SoftDeadline) DelayError(_ context.Context, _ runtime.Stream, _ *types.
 	// drop: if the delay itself errors the order is already being handled by the timeout branch or is stale
 }
 
-// MakeSoftDeadline is instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
+// MakeSoftDeadline creates a separate instance for each node at application startup.
+// Duration updates are synchronized with concurrent requests.
 type SoftDeadlineDependencies struct{}
 
 func MakeSoftDeadline(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment, _ *SoftDeadlineDependencies) (*SoftDeadline, error) {
-	return &SoftDeadline{}, nil
+	f := &SoftDeadline{}
+	f.durationMillis.Store(int64(cfg.Duration))
+	streamID := cfg.ID
+	env.RegisterConfigListener(func(snapshot *runtimecfg.RuntimeConfig) {
+		if updated, ok := snapshot.GetStreamConfigByID(streamID).(*runtimecfg.DelayStreamConfig); ok {
+			f.durationMillis.Store(int64(updated.Duration))
+		}
+	})
+	return f, nil
 }
