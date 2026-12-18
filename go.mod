@@ -3,18 +3,18 @@ module github.com/gorundebug/orderservice
 go 1.26.4
 
 require (
+	github.com/IBM/sarama v1.61.1
 	github.com/google/uuid v1.6.0
-	github.com/gorundebug/inventory_service_api v0.2.200
-	github.com/gorundebug/model_go v0.2.200
-	github.com/gorundebug/order_service_api v0.2.200
-	github.com/gorundebug/servicelib v0.2.200
+	github.com/gorundebug/inventory_service_api v0.2.201
+	github.com/gorundebug/model_go v0.2.201
+	github.com/gorundebug/order_service_api v0.2.201
+	github.com/gorundebug/servicelib v0.2.201
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/sync v0.23.0
 	google.golang.org/grpc v1.81.1
 )
 
 require (
-	github.com/IBM/sarama v1.61.1 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect

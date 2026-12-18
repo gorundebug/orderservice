@@ -39,7 +39,9 @@ type ProcessOrderItemSinkHandlerState struct {
 type ProcessOrderItemSink struct{}
 
 func (ep *ProcessOrderItemSink) BeginRequest(ctx context.Context, _ datasinkgrpc.StreamContext[*types.OrderItem, *types.OrderItemResult, *types2.OrderState]) (context.Context, ProcessOrderItemSinkHandlerState, error) {
-	return ctx, ProcessOrderItemSinkHandlerState{data: &processOrderItemSinkData{}}, nil
+	return ctx, ProcessOrderItemSinkHandlerState{
+		data: &processOrderItemSinkData{},
+	}, nil
 }
 
 func (ep *ProcessOrderItemSink) ConsumeMessage(ctx context.Context, _ datasinkgrpc.StreamContext[*types.OrderItem, *types.OrderItemResult, *types2.OrderState], handlerState ProcessOrderItemSinkHandlerState, value *types.OrderItem, sender datasinkgrpc.Sender[*processorderitem.ProcessOrderItemRequest], resultCtx datasinkgrpc.ResultContext) error {

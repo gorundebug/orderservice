@@ -21,7 +21,10 @@ func TestSoftDeadlineReloadsMargin(t *testing.T) {
 	snapshot, err := runtimecfg.NewRuntimeConfig(next)
 	require.NoError(t, err)
 	for _, listener := range env.listeners {
-		listener(snapshot)
+		require.NoError(t, listener.VerifyConfig(snapshot))
+	}
+	for _, listener := range env.listeners {
+		listener.ApplyConfig(snapshot)
 	}
 	require.Equal(t, 250*time.Millisecond, f.Duration(t.Context(), nil, nil))
 }

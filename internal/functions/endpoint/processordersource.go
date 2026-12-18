@@ -62,7 +62,10 @@ func (ep *ProcessOrderSource) BeginRequest(ctx context.Context, _ datasourcehttp
 		}
 	}
 	ctx, cancel := context.WithTimeout(ctx, ep.timeout)
-	return ctx, ProcessOrderSourceHandlerState{req: &req, cancel: cancel}, nil
+	return ctx, ProcessOrderSourceHandlerState{
+		req:    &req,
+		cancel: cancel,
+	}, nil
 }
 
 func (ep *ProcessOrderSource) ConsumeMessage(ctx context.Context, sc datasourcehttp.StreamContext[*types.Order, *types.OrderState, error], handlerState ProcessOrderSourceHandlerState, data datasourcehttp.HandlerData, resultCtx datasourcehttp.ResultContext[ProcessOrderSourceHandlerState, *processorder.ProcessOrderRequest, *processorder.ProcessOrderResponse, *types.Order, *types.OrderState, error]) error {
@@ -203,5 +206,7 @@ type ProcessOrderSourceDependencies struct{}
 
 func MakeProcessOrderSource(_ context.Context, cfg *runtimecfg.HttpEndpointConfig, _ environment.ServiceEnvironment, _ *ProcessOrderSourceDependencies) (*ProcessOrderSource, error) {
 	const defaultTimeout = 5 * time.Second
-	return &ProcessOrderSource{timeout: defaultTimeout}, nil
+	return &ProcessOrderSource{
+		timeout: defaultTimeout,
+	}, nil
 }
