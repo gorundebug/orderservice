@@ -19,7 +19,8 @@ const (
 
 // Stream IDs
 const (
-	mapOrderItemResultToOrderStateStreamID = iota + 1
+	convertOrderStreamID = iota + 1
+	mapOrderItemResultToOrderStateStreamID
 	mapToOrderProcessedStreamID
 	mapToOrderStateStreamID
 	mergeResultsStreamID
@@ -52,6 +53,7 @@ type Config struct {
 	} `yaml:"services" mapstructure:"services" json:"services"`
 
 	Streams struct {
+		ConvertOrder                   cfg.ConvertStreamConfig `yaml:"convertOrder" mapstructure:"convertOrder" json:"convertOrder"`
 		MapOrderItemResultToOrderState cfg.MapStreamConfig     `yaml:"mapOrderItemResultToOrderState" mapstructure:"mapOrderItemResultToOrderState" json:"mapOrderItemResultToOrderState"`
 		MapToOrderProcessed            cfg.MapStreamConfig     `yaml:"mapToOrderProcessed" mapstructure:"mapToOrderProcessed" json:"mapToOrderProcessed"`
 		MapToOrderState                cfg.MapStreamConfig     `yaml:"mapToOrderState" mapstructure:"mapToOrderState" json:"mapToOrderState"`
@@ -84,8 +86,9 @@ type Config struct {
 	} `yaml:"pools" mapstructure:"pools" json:"pools"`
 
 	Links struct {
+		ConvertOrderToSplitPipeline      cfg.LinkConfig `yaml:"convertOrderToSplitPipeline" mapstructure:"convertOrderToSplitPipeline" json:"convertOrderToSplitPipeline"`
 		MergeResultsToSplitOrderResult   cfg.LinkConfig `yaml:"mergeResultsToSplitOrderResult" mapstructure:"mergeResultsToSplitOrderResult" json:"mergeResultsToSplitOrderResult"`
-		ProcessOrderToSplitPipeline      cfg.LinkConfig `yaml:"processOrderToSplitPipeline" mapstructure:"processOrderToSplitPipeline" json:"processOrderToSplitPipeline"`
+		ProcessOrderToConvertOrder       cfg.LinkConfig `yaml:"processOrderToConvertOrder" mapstructure:"processOrderToConvertOrder" json:"processOrderToConvertOrder"`
 		SplitPipelineToProcessOrderItems cfg.LinkConfig `yaml:"splitPipelineToProcessOrderItems" mapstructure:"splitPipelineToProcessOrderItems" json:"splitPipelineToProcessOrderItems"`
 		SplitPipelineToSoftDeadline      cfg.LinkConfig `yaml:"splitPipelineToSoftDeadline" mapstructure:"splitPipelineToSoftDeadline" json:"splitPipelineToSoftDeadline"`
 	} `yaml:"links" mapstructure:"links" json:"links"`
@@ -134,6 +137,7 @@ func (c *Config) GetServices() []*cfg.ServiceConfig {
 
 func (c *Config) GetStreams() []cfg.StreamConfig {
 	return []cfg.StreamConfig{
+		&c.Streams.ConvertOrder,
 		&c.Streams.MapOrderItemResultToOrderState,
 		&c.Streams.MapToOrderProcessed,
 		&c.Streams.MapToOrderState,
@@ -172,8 +176,9 @@ func (c *Config) GetPools() []*cfg.PoolConfig {
 
 func (c *Config) GetLinks() []*cfg.LinkConfig {
 	return []*cfg.LinkConfig{
+		&c.Links.ConvertOrderToSplitPipeline,
 		&c.Links.MergeResultsToSplitOrderResult,
-		&c.Links.ProcessOrderToSplitPipeline,
+		&c.Links.ProcessOrderToConvertOrder,
 		&c.Links.SplitPipelineToProcessOrderItems,
 		&c.Links.SplitPipelineToSoftDeadline,
 	}
@@ -531,6 +536,7 @@ func MakeConfig() *Config {
 			},
 		},
 		Streams: struct {
+			ConvertOrder                   cfg.ConvertStreamConfig `yaml:"convertOrder" mapstructure:"convertOrder" json:"convertOrder"`
 			MapOrderItemResultToOrderState cfg.MapStreamConfig     `yaml:"mapOrderItemResultToOrderState" mapstructure:"mapOrderItemResultToOrderState" json:"mapOrderItemResultToOrderState"`
 			MapToOrderProcessed            cfg.MapStreamConfig     `yaml:"mapToOrderProcessed" mapstructure:"mapToOrderProcessed" json:"mapToOrderProcessed"`
 			MapToOrderState                cfg.MapStreamConfig     `yaml:"mapToOrderState" mapstructure:"mapToOrderState" json:"mapToOrderState"`
@@ -543,6 +549,17 @@ func MakeConfig() *Config {
 			SplitOrderResult               cfg.SplitStreamConfig   `yaml:"splitOrderResult" mapstructure:"splitOrderResult" json:"splitOrderResult"`
 			SplitPipeline                  cfg.SplitStreamConfig   `yaml:"splitPipeline" mapstructure:"splitPipeline" json:"splitPipeline"`
 		}{
+			ConvertOrder: cfg.ConvertStreamConfig{
+				ID:        convertOrderStreamID,
+				Name:      "Convert Order",
+				Pipeline:  "order",
+				IdService: orderServiceServiceID,
+				IdSource:  processOrderStreamID,
+				XPos:      -760,
+				YPos:      -597,
+				ValueType: "Order",
+			},
+
 			MapOrderItemResultToOrderState: cfg.MapStreamConfig{
 				ID:                  mapOrderItemResultToOrderStateStreamID,
 				Name:                "Map Order Item Result To Order State",
@@ -674,7 +691,7 @@ func MakeConfig() *Config {
 				Name:      "Split Pipeline",
 				Pipeline:  "order",
 				IdService: orderServiceServiceID,
-				IdSource:  processOrderStreamID,
+				IdSource:  convertOrderStreamID,
 				XPos:      -640,
 				YPos:      -597,
 			},
@@ -762,11 +779,19 @@ func MakeConfig() *Config {
 			},
 		},
 		Links: struct {
+			ConvertOrderToSplitPipeline      cfg.LinkConfig `yaml:"convertOrderToSplitPipeline" mapstructure:"convertOrderToSplitPipeline" json:"convertOrderToSplitPipeline"`
 			MergeResultsToSplitOrderResult   cfg.LinkConfig `yaml:"mergeResultsToSplitOrderResult" mapstructure:"mergeResultsToSplitOrderResult" json:"mergeResultsToSplitOrderResult"`
-			ProcessOrderToSplitPipeline      cfg.LinkConfig `yaml:"processOrderToSplitPipeline" mapstructure:"processOrderToSplitPipeline" json:"processOrderToSplitPipeline"`
+			ProcessOrderToConvertOrder       cfg.LinkConfig `yaml:"processOrderToConvertOrder" mapstructure:"processOrderToConvertOrder" json:"processOrderToConvertOrder"`
 			SplitPipelineToProcessOrderItems cfg.LinkConfig `yaml:"splitPipelineToProcessOrderItems" mapstructure:"splitPipelineToProcessOrderItems" json:"splitPipelineToProcessOrderItems"`
 			SplitPipelineToSoftDeadline      cfg.LinkConfig `yaml:"splitPipelineToSoftDeadline" mapstructure:"splitPipelineToSoftDeadline" json:"splitPipelineToSoftDeadline"`
 		}{
+			ConvertOrderToSplitPipeline: cfg.LinkConfig{
+				From: convertOrderStreamID,
+				To:   splitPipelineStreamID,
+				CallSemantics: &cfg.CallSemanticsGroup{
+					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
+				},
+			},
 			MergeResultsToSplitOrderResult: cfg.LinkConfig{
 				From: mergeResultsStreamID,
 				To:   splitOrderResultStreamID,
@@ -774,27 +799,27 @@ func MakeConfig() *Config {
 					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
 				},
 			},
-			ProcessOrderToSplitPipeline: cfg.LinkConfig{
+			ProcessOrderToConvertOrder: cfg.LinkConfig{
 				From: processOrderStreamID,
-				To:   splitPipelineStreamID,
+				To:   convertOrderStreamID,
 				CallSemantics: &cfg.CallSemanticsGroup{
 					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
 				},
 			},
 			SplitPipelineToProcessOrderItems: cfg.LinkConfig{
-				From: splitPipelineStreamID,
-				To:   processOrderItemsStreamID,
+				From:  splitPipelineStreamID,
+				To:    processOrderItemsStreamID,
+				Order: 2,
 				CallSemantics: &cfg.CallSemanticsGroup{
 					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
 				},
 			},
 			SplitPipelineToSoftDeadline: cfg.LinkConfig{
-				From: splitPipelineStreamID,
-				To:   softDeadlineStreamID,
+				From:  splitPipelineStreamID,
+				To:    softDeadlineStreamID,
+				Order: 1,
 				CallSemantics: &cfg.CallSemanticsGroup{
-					FunctionCall: &cfg.FunctionCallSemanticsConfig{
-						Async: true,
-					},
+					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
 				},
 			},
 		},

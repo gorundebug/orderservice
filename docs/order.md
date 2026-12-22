@@ -7,35 +7,38 @@ flowchart LR
     s78[/"ProcessOrderItemError
 OrderState"/]
   end
-  s79["Map Order Item Result To Order State
+  s79["Convert Order
+Order"]
+  s80["Map Order Item Result To Order State
 OrderState"]
-  s80["MapToOrderProcessed
+  s81["MapToOrderProcessed
 OrderProcessed"]
-  s81["Map to Order State
+  s82["Map to Order State
 OrderState"]
-  s82(("Merge Results"))
-  s83(["Process Order
+  s83(("Merge Results"))
+  s84(["Process Order
 Order"])
-  s84[\"Process Order Item
+  s85[\"Process Order Item
 OrderItemResult"/]
-  s85["Process Order Items
+  s86["Process Order Items
 OrderItem"]
-  s86[\"Publish Order Processed
+  s87[\"Publish Order Processed
 OrderProcessed"/]
-  s87["Soft Deadline"]
-  s88["Split Order Result"]
-  s89["Split Pipeline"]
+  s88["Soft Deadline"]
+  s89["Split Order Result"]
+  s90["Split Pipeline"]
   s84 --> s79
-  s88 --> s80
-  s87 --> s81
-  s81 --> s82
-  s79 --> s82
-  s78 -.-> s82
-  s88 --> s83
-  s85 --> s84
-  s89 --> s85
-  s80 --> s86
-  s89 --> s87
-  s82 --> s88
+  s85 --> s80
+  s89 --> s81
+  s88 --> s82
+  s82 --> s83
+  s80 --> s83
+  s78 -.-> s83
+  s89 --> s84
+  s86 --> s85
+  s90 --> s86
+  s81 --> s87
+  s90 --> s88
   s83 --> s89
+  s79 --> s90
 ```

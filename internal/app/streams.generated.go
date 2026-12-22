@@ -14,6 +14,7 @@ import (
 
 type serviceStreams struct {
 	processOrder                   runtime.TypedInputStream[*types.Order, *types.OrderState, error]
+	convertOrder                   runtime.TypedTransformConsumedStream[*types.Order, *types.Order]
 	splitPipeline                  runtime.TypedSplitStream[*types.Order]
 	processOrderItems              runtime.TypedTransformConsumedStream[*types.Order, *types2.OrderItem]
 	processOrderItem               runtime.TypedSinkStreamWithResult[*types2.OrderItem, *types2.OrderItemResult, *types.OrderState]
@@ -34,7 +35,10 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.processOrder, err = transformation.Input[*types.Order, *types.OrderState, error](&cfg.Streams.ProcessOrder, env); err != nil {
 		return err
 	}
-	if streams.splitPipeline, err = transformation.Split[*types.Order](&cfg.Streams.SplitPipeline, streams.processOrder); err != nil {
+	if streams.convertOrder, err = transformation.Convert[*types.Order, *types.Order](&cfg.Streams.ConvertOrder, streams.processOrder, func(value *types.Order) *types.Order { return (*types.Order)(value) }); err != nil {
+		return err
+	}
+	if streams.splitPipeline, err = transformation.Split[*types.Order](&cfg.Streams.SplitPipeline, streams.convertOrder); err != nil {
 		return err
 	}
 	if streams.processOrderItems, err = transformation.FlatMap[*types.Order, *types2.OrderItem](&cfg.Streams.ProcessOrderItems, streams.splitPipeline.AddStream(), functions.processOrderItems); err != nil {

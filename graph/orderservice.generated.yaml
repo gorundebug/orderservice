@@ -99,6 +99,9 @@ services:
                         x: -134
                         "y": -129
                 order:
+                    convertOrder:
+                        x: -760
+                        "y": -597
                     mapOrderItemResultToOrderState:
                         x: 103
                         "y": -52
@@ -143,21 +146,27 @@ services:
         links:
             link1:
                 callSemantics: FunctionCall
-                from: mergeResults
-                to: splitOrderResult
-            link2:
-                callSemantics: FunctionCall
-                from: processOrder
+                from: convertOrder
                 poolName: Default Pool
                 priority: 1
                 to: splitPipeline
+            link2:
+                callSemantics: FunctionCall
+                from: mergeResults
+                to: splitOrderResult
             link3:
                 callSemantics: FunctionCall
-                from: splitPipeline
-                to: processOrderItems
+                from: processOrder
+                to: convertOrder
             link4:
                 callSemantics: FunctionCall
                 from: splitPipeline
+                order: 2
+                to: processOrderItems
+            link5:
+                callSemantics: FunctionCall
+                from: splitPipeline
+                order: 1
                 to: softDeadline
         livenessHandler: health/live
         metricsHandler: metrics
@@ -171,6 +180,11 @@ services:
                     type: Error
                     valueType: orderState
             order:
+                convertOrder:
+                    name: Convert Order
+                    source: processOrder
+                    type: Convert
+                    valueType: order
                 mapOrderItemResultToOrderState:
                     functionDescription: |
                         Produce an order result containing one inventory result and preserving its order ID.
@@ -264,7 +278,7 @@ services:
                     type: Split
                 splitPipeline:
                     name: Split Pipeline
-                    source: processOrder
+                    source: convertOrder
                     type: Split
         programmingLanguage: GoLang
         readinessHandler: health/ready
@@ -272,7 +286,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.202
+    moduleVersion: v0.2.203
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:
