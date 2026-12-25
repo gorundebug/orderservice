@@ -30,12 +30,6 @@ type OrderProcessedEndpointSinkHandlerState struct {
 // OrderProcessedEndpointSink
 type OrderProcessedEndpointSink struct{}
 
-// GetStreamID groups messages into logical streams (one BeginRequest/EndRequest per input value).
-// Messages with the same ID share a OrderProcessedEndpointSinkHandlerState instance; return "" to route all messages to one stream.
-func (ep *OrderProcessedEndpointSink) GetStreamID(_ context.Context, value *types.OrderProcessed) string {
-	return value.OrderID
-}
-
 // BeginRequest is called once per input value, before ConsumeMessage.
 // On failure, release partial state here; ConsumeMessage and EndRequest are skipped.
 // Does NOT return an error — initialise OrderProcessedEndpointSinkHandlerState and attach outgoing metadata to ctx if needed.

@@ -95,7 +95,7 @@ func TestOrderProcessedSinkPublishesKeyedJSON(t *testing.T) {
 		ConfirmedItems: 1,
 		FailureReason:  "PARTIALLY_CONFIRMED",
 	}
-	consumer.Consume(ctx, value)
+	consumer.Consume(runtime.WithStreamId(ctx, "request-1"), value)
 	require.Len(t, ds.messages, 1)
 	msg := ds.messages[0]
 	require.Equal(t, ep.Topic, msg.Topic)
@@ -109,6 +109,6 @@ func TestOrderProcessedSinkPublishesKeyedJSON(t *testing.T) {
 	require.Equal(t, *value, decoded)
 	require.Contains(t, msg.Headers, sarama.RecordHeader{
 		Key:   []byte("x-stream-id"),
-		Value: []byte(value.OrderID),
+		Value: []byte("request-1"),
 	})
 }
