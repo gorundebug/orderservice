@@ -54,7 +54,14 @@ func (ep *ProcessOrderSource) BeginRequest(ctx context.Context, _ datasourcehttp
 		http.Error(data.Writer, err.Error(), http.StatusBadRequest)
 		return ctx, ProcessOrderSourceHandlerState{}, err
 	}
+	itemIDs := make(map[string]struct{}, len(req.Items))
 	for _, item := range req.Items {
+		if _, exists := itemIDs[item.ItemId]; item.ItemId == "" || exists {
+			err := errors.New("item IDs must be nonempty and unique")
+			http.Error(data.Writer, err.Error(), http.StatusBadRequest)
+			return ctx, ProcessOrderSourceHandlerState{}, err
+		}
+		itemIDs[item.ItemId] = struct{}{}
 		if item.Quantity <= 0 {
 			err := errors.New("all quantities must be positive")
 			http.Error(data.Writer, err.Error(), http.StatusBadRequest)
@@ -192,7 +199,11 @@ func buildProcessOrderSourceResponse(state *types.OrderState) *processorder.Proc
 				Status:       &ci.Status,
 			}
 			if ci.Error != "" {
-				item.Error = &ci.Error
+				message := "Order item processing failed"
+				if ci.Status == "OUT_OF_STOCK" {
+					message = "Insufficient stock"
+				}
+				item.Error = &message
 			}
 			items = append(items, item)
 		}
@@ -201,9 +212,10 @@ func buildProcessOrderSourceResponse(state *types.OrderState) *processorder.Proc
 	return resp
 }
 
-// MakeProcessOrderSource implements the handler for the ProcessOrderSource HTTP source endpoint.
+// ProcessOrderSourceDependencies contains application-owned dependencies for this maker.
 type ProcessOrderSourceDependencies struct{}
 
+// MakeProcessOrderSource implements the handler for the ProcessOrderSource HTTP source endpoint.
 func MakeProcessOrderSource(_ context.Context, cfg *runtimecfg.HttpEndpointConfig, _ environment.ServiceEnvironment, _ *ProcessOrderSourceDependencies) (*ProcessOrderSource, error) {
 	const defaultTimeout = 5 * time.Second
 	return &ProcessOrderSource{

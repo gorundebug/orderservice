@@ -24,15 +24,16 @@ func TestMapToOrderProcessed_Map(t *testing.T) {
 		OrderID: "order-123",
 		Status:  "PARTIALLY_CONFIRMED",
 		ConfirmedItems: []*types.OrderItemResult{
-			{Reserved: true},
+			{ItemID: "one", Reserved: true},
 			nil,
-			{Reserved: false},
+			{ItemID: "two", Reserved: false},
 		},
 		ProcessedAt: processedAt,
 	}
 	f.Map(context.Background(), nil, value, out)
 	if assert.Len(t, collected, 1) {
 		assert.Equal(t, "order-123", collected[0].OrderID)
+		assert.Equal(t, "9:order-1235:items3:one3:two", collected[0].EventID)
 		assert.Equal(t, "PARTIALLY_CONFIRMED", collected[0].Status)
 		assert.Equal(t, processedAt, collected[0].ProcessedAt)
 		assert.Equal(t, 3, collected[0].TotalItems)

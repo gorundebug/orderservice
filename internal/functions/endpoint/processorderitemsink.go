@@ -94,9 +94,10 @@ func (ep *ProcessOrderItemSink) EndRequest(ctx context.Context, sc datasinkgrpc.
 	})
 }
 
-// MakeProcessOrderItemSink implements the handler for the ProcessOrderItem gRPC sink endpoint.
+// ProcessOrderItemSinkDependencies contains application-owned dependencies for this maker.
 type ProcessOrderItemSinkDependencies struct{}
 
+// MakeProcessOrderItemSink implements the handler for the ProcessOrderItem gRPC sink endpoint.
 func MakeProcessOrderItemSink(ctx context.Context, cfg *runtimecfg.GrpcEndpointConfig, env environment.ServiceEnvironment, _ *ProcessOrderItemSinkDependencies) (*ProcessOrderItemSink, error) {
 	return &ProcessOrderItemSink{}, nil
 }

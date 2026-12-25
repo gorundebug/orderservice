@@ -88,6 +88,7 @@ func TestOrderProcessedSinkPublishesKeyedJSON(t *testing.T) {
 	require.NoError(t, endpoint.Start(ctx, nil))
 	defer endpoint.Stop(ctx)
 	value := &types.OrderProcessed{
+		EventID:        "event-1",
 		OrderID:        "order-1",
 		Status:         "PARTIALLY_CONFIRMED",
 		TotalItems:     2,

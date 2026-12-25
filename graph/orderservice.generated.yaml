@@ -34,7 +34,7 @@ dataConnectors:
                 createTopic: true
                 enabled: true
                 functionDescription: |
-                    Exchange OrderProcessed events keyed by order ID.
+                    Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. Include a stable event ID so consumers can recognize redelivery of the same result.
                     Producers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.
                     Consumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.
                 functionInitializerGroup: ""
@@ -63,7 +63,8 @@ dataConnectors:
         endpoints:
             processOrder:
                 functionDescription: |
-                    Accept orders with at least one item and positive quantities; reject malformed or invalid requests as client errors.
+                    Accept orders with at least one item, unique nonempty item IDs and positive quantities; reject malformed or invalid requests as client errors.
+                    Redact internal failure details in public item responses.
                     Reuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and apply the configured timeout of five seconds by default.
                     Return one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.
                     Calculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.
@@ -94,10 +95,6 @@ services:
         appearance:
             color: '#FF5C00'
             pipelines:
-                default:
-                    processOrderItemError:
-                        x: -134
-                        "y": -129
                 order:
                     convertOrder:
                         x: -760
@@ -120,6 +117,9 @@ services:
                     processOrderItem:
                         x: -60
                         "y": -375
+                    processOrderItemError:
+                        x: -134
+                        "y": -129
                     processOrderItems:
                         x: -198
                         "y": -662
@@ -148,7 +148,6 @@ services:
                 callSemantics: FunctionCall
                 from: convertOrder
                 poolName: Default Pool
-                priority: 1
                 to: splitPipeline
             link2:
                 callSemantics: FunctionCall
@@ -173,12 +172,6 @@ services:
         modulePath: github.com/gorundebug/orderservice
         name: Order Service
         pipelines:
-            default:
-                processOrderItemError:
-                    name: ProcessOrderItemError
-                    source: processOrderItem
-                    type: Error
-                    valueType: orderState
             order:
                 convertOrder:
                     name: Convert Order
@@ -200,7 +193,8 @@ services:
                     valueType: orderState
                 mapToOrderProcessed:
                     functionDescription: |
-                        Create an OrderProcessed event from the final order state.
+                        Create an OrderProcessed event from each order result or timeout.
+                        Give each result a deterministic event ID derived from the order ID, result kind and sorted item IDs. The same logical result retains its identity on replay.
                         Preserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful orders use the final status as the failure reason.
                     functionInitializerGroup: ""
                     functionModule: ""
@@ -242,6 +236,11 @@ services:
                     source: processOrderItems
                     type: Sink
                     valueType: orderItemResult
+                processOrderItemError:
+                    name: ProcessOrderItemError
+                    source: processOrderItem
+                    type: Error
+                    valueType: orderState
                 processOrderItems:
                     functionDescription: |
                         Emit every order item independently for inventory processing.
@@ -286,7 +285,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.206
+    moduleVersion: v0.2.207
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:
@@ -315,7 +314,7 @@ types:
         type: struct
     orderProcessed:
         definitionFormat: Native
-        description: 'Final order-processing event. Fields: OrderID string, Status string, ProcessedAt time.Time, TotalItems int, ConfirmedItems int, FailureReason string.'
+        description: 'Order result or timeout event. Fields: OrderID string, EventID string, Status string, ProcessedAt time.Time, TotalItems int, ConfirmedItems int, FailureReason string. EventID identifies the result independently of delivery time.'
         module: model
         name: OrderProcessed
         publicType: false

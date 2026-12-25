@@ -38,10 +38,11 @@ func (f *SoftDeadline) DelayError(_ context.Context, _ runtime.Stream, _ *types.
 	// drop: if the delay itself errors the order is already being handled by the timeout branch or is stale
 }
 
-// MakeSoftDeadline creates a separate instance for each node at application startup.
-// Duration updates are synchronized with concurrent requests.
+// SoftDeadlineDependencies contains application-owned dependencies for this maker.
 type SoftDeadlineDependencies struct{}
 
+// MakeSoftDeadline creates a separate instance for each node at application startup.
+// Duration updates are synchronized with concurrent requests.
 func MakeSoftDeadline(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment, _ *SoftDeadlineDependencies) (*SoftDeadline, error) {
 	f := &SoftDeadline{}
 	f.durationMillis.Store(int64(cfg.Duration))

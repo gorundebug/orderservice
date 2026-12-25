@@ -2,24 +2,21 @@
 
 ```mermaid
 flowchart LR
-  subgraph ext[" "]
-    style ext fill:#f5f5f5,stroke:#bbb,stroke-dasharray:4
-    s78[/"ProcessOrderItemError
-OrderState"/]
-  end
-  s79["Convert Order
+  s78["Convert Order
 Order"]
-  s80["Map Order Item Result To Order State
+  s79["Map Order Item Result To Order State
 OrderState"]
-  s81["MapToOrderProcessed
+  s80["MapToOrderProcessed
 OrderProcessed"]
-  s82["Map to Order State
+  s81["Map to Order State
 OrderState"]
-  s83(("Merge Results"))
-  s84(["Process Order
+  s82(("Merge Results"))
+  s83(["Process Order
 Order"])
-  s85[\"Process Order Item
+  s84[\"Process Order Item
 OrderItemResult"/]
+  s85[/"ProcessOrderItemError
+OrderState"/]
   s86["Process Order Items
 OrderItem"]
   s87[\"Publish Order Processed
@@ -27,18 +24,19 @@ OrderProcessed"/]
   s88["Soft Deadline"]
   s89["Split Order Result"]
   s90["Split Pipeline"]
+  s83 --> s78
   s84 --> s79
-  s85 --> s80
-  s89 --> s81
-  s88 --> s82
-  s82 --> s83
-  s80 --> s83
-  s78 -.-> s83
-  s89 --> s84
-  s86 --> s85
+  s89 --> s80
+  s88 --> s81
+  s81 --> s82
+  s79 --> s82
+  s85 --> s82
+  s89 --> s83
+  s86 --> s84
+  s84 --> s85
   s90 --> s86
-  s81 --> s87
+  s80 --> s87
   s90 --> s88
-  s83 --> s89
-  s79 --> s90
+  s82 --> s89
+  s78 --> s90
 ```
