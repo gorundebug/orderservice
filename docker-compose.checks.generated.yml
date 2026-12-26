@@ -1,0 +1,5 @@
+services:
+  orderservice:
+    image: orderservice:${CHECK_TARGET:-test}
+    build:
+      target: ${CHECK_TARGET:-test}

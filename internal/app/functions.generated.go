@@ -107,7 +107,7 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.processOrderMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.processOrder, err = makers.processOrderMaker(egCtx, &cfg.Endpoints.ProcessOrder, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.ProcessOrder))
+			functions.processOrder, err = makers.processOrderMaker(egCtx, &cfg.Endpoints.ProcessOrder, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ProcessOrder, &cfg.Endpoints.ProcessOrder))
 			return err
 		})
 	}
@@ -115,14 +115,14 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.processOrderItemMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.processOrderItem, err = makers.processOrderItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.ProcessOrderItem))
+			functions.processOrderItem, err = makers.processOrderItemMaker(egCtx, &cfg.Endpoints.ProcessOrderItem, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ProcessOrderItem, &cfg.Endpoints.ProcessOrderItem))
 			return err
 		})
 	}
 	if makers.publishOrderProcessedMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.publishOrderProcessed, err = makers.publishOrderProcessedMaker(egCtx, &cfg.Endpoints.OrderProcessed, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.OrderProcessed))
+			functions.publishOrderProcessed, err = makers.publishOrderProcessedMaker(egCtx, &cfg.Endpoints.OrderProcessed, runtime.EndpointMakerEnvironment(env, &cfg.Streams.PublishOrderProcessed, &cfg.Endpoints.OrderProcessed))
 			return err
 		})
 	}
