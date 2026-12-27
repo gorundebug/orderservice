@@ -9,6 +9,7 @@ import (
 
 	processorderitem "github.com/gorundebug/inventory_service_api/pkg/generated/proto/inventoryserviceapi/processorderitem"
 	types2 "github.com/gorundebug/model_go/pkg/types"
+
 	endpoint "github.com/gorundebug/orderservice/internal/functions/endpoint"
 	types "github.com/gorundebug/orderservice/internal/types"
 )

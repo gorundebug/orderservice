@@ -9,6 +9,7 @@ import (
 	"github.com/gorundebug/servicelib/runtime"
 
 	"github.com/gorundebug/model_go/pkg/types"
+
 	types2 "github.com/gorundebug/orderservice/internal/types"
 )
 

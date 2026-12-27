@@ -4,10 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"net/http"
 	"sync"
 	"time"
+
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/google/uuid"
 
@@ -17,6 +18,7 @@ import (
 
 	modeltypes "github.com/gorundebug/model_go/pkg/types"
 	"github.com/gorundebug/order_service_api/pkg/generated/openapi/orderserviceapi/processorder"
+
 	"github.com/gorundebug/orderservice/internal/types"
 )
 

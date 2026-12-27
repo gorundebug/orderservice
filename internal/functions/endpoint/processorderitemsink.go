@@ -2,6 +2,7 @@ package endpoint
 
 import (
 	"context"
+
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	datasinkgrpc "github.com/gorundebug/servicelib/datasink/grpc"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/gorundebug/inventory_service_api/pkg/generated/proto/inventoryserviceapi/processorderitem"
 	"github.com/gorundebug/model_go/pkg/types"
+
 	types2 "github.com/gorundebug/orderservice/internal/types"
 )
 

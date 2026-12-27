@@ -4,9 +4,10 @@ import (
 	"testing"
 	"time"
 
-	appconfig "github.com/gorundebug/orderservice/internal/config"
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"github.com/stretchr/testify/require"
+
+	appconfig "github.com/gorundebug/orderservice/internal/config"
 )
 
 func TestSoftDeadlineReloadsMargin(t *testing.T) {

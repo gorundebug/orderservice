@@ -7,13 +7,14 @@ import (
 
 	"github.com/IBM/sarama"
 	"github.com/gorundebug/model_go/pkg/types"
-	servicecfg "github.com/gorundebug/orderservice/internal/config"
 	"github.com/gorundebug/servicelib/runtime"
 	cfg "github.com/gorundebug/servicelib/runtime/config"
 	"github.com/gorundebug/servicelib/runtime/environment/log"
 	"github.com/gorundebug/servicelib/runtime/environment/metrics"
 	"github.com/gorundebug/servicelib/runtime/environment/tracing"
 	"github.com/stretchr/testify/require"
+
+	servicecfg "github.com/gorundebug/orderservice/internal/config"
 )
 
 type kafkaEnvironment struct {

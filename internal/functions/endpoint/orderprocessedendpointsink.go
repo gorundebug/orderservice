@@ -3,6 +3,7 @@ package endpoint
 import (
 	"context"
 	"encoding/json"
+
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	datasinkkafka "github.com/gorundebug/servicelib/datasink/kafka"

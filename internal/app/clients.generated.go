@@ -12,6 +12,7 @@ import (
 	log "github.com/gorundebug/servicelib/runtime/environment/log"
 
 	inventoryserviceapi "github.com/gorundebug/inventory_service_api/pkg/generated/proto/inventoryserviceapi"
+
 	config "github.com/gorundebug/orderservice/internal/config"
 )
 

@@ -8,6 +8,7 @@ import (
 
 	serdes2 "github.com/gorundebug/model_go/pkg/serdes"
 	types2 "github.com/gorundebug/model_go/pkg/types"
+
 	serdes "github.com/gorundebug/orderservice/internal/serdes"
 	types "github.com/gorundebug/orderservice/internal/types"
 )

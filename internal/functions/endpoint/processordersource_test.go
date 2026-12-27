@@ -4,8 +4,9 @@ import (
 	"testing"
 
 	model "github.com/gorundebug/model_go/pkg/types"
-	"github.com/gorundebug/orderservice/internal/types"
 	"github.com/stretchr/testify/require"
+
+	"github.com/gorundebug/orderservice/internal/types"
 )
 
 func TestProcessOrderResponseRedactsInternalError(t *testing.T) {

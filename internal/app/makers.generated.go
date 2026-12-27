@@ -22,6 +22,7 @@ import (
 	"github.com/gorundebug/servicelib/runtime/environment"
 
 	inventoryserviceapi "github.com/gorundebug/inventory_service_api/pkg/generated/proto/inventoryserviceapi"
+
 	endpoint "github.com/gorundebug/orderservice/internal/functions/endpoint"
 	order "github.com/gorundebug/orderservice/internal/functions/order"
 )
