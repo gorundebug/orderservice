@@ -3,6 +3,7 @@ package endpoint
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"testing"
 
 	"github.com/IBM/sarama"
@@ -112,4 +113,10 @@ func TestOrderProcessedSinkPublishesKeyedJSON(t *testing.T) {
 		Key:   []byte("x-stream-id"),
 		Value: []byte("request-1"),
 	})
+}
+
+func TestOrderProcessedDeliveryResultKeepsCause(t *testing.T) {
+	require.NoError(t, orderProcessedDeliveryResult(0, 1, nil))
+	failure := errors.New("broker unavailable")
+	require.ErrorIs(t, orderProcessedDeliveryResult(0, 0, failure), failure)
 }

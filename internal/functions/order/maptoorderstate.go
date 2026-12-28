@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"time"
 
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
@@ -14,7 +15,11 @@ import (
 
 var _ transformation.MapFunction[*types.Order, *types.OrderState] = (*MapToOrderState)(nil)
 
-// MapToOrderState
+// MapToOrderState has this behaviour:
+//
+// Produce a TIMED_OUT order result that preserves the order ID and submitted total.
+// Do not add item results at this stage; results received before the timeout are included in the final response.
+// Record the time when this result is produced.
 type MapToOrderState struct{}
 
 func (f *MapToOrderState) Map(ctx context.Context, _ runtime.Stream, value *types.Order, out runtime.Collect[*types.OrderState]) {
@@ -22,6 +27,7 @@ func (f *MapToOrderState) Map(ctx context.Context, _ runtime.Stream, value *type
 		OrderID:     value.ID,
 		Status:      "TIMED_OUT",
 		TotalAmount: value.TotalAmount,
+		ProcessedAt: time.Now().UTC(),
 	})
 }
 

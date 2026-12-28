@@ -3,6 +3,7 @@ package endpoint
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
@@ -28,7 +29,13 @@ func MakeEndpointConsumerOrderProcessedEndpointSink(stream runtime.TypedSinkStre
 type OrderProcessedEndpointSinkHandlerState struct {
 }
 
-// OrderProcessedEndpointSink
+// OrderProcessedEndpointSink has this behaviour:
+//
+// Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. Include a stable event ID so
+// consumers can recognize redelivery of the same result.
+// Producers include the final status, processing time, total and confirmed item counts, and a failure reason for
+// unsuccessful orders.
+// Consumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.
 type OrderProcessedEndpointSink struct{}
 
 // BeginRequest is called once per input value, before ConsumeMessage.
@@ -49,11 +56,19 @@ func (ep *OrderProcessedEndpointSink) BeginRequest(ctx context.Context, _ runtim
 func (ep *OrderProcessedEndpointSink) ConsumeMessage(ctx context.Context, _ runtime.Stream, _ OrderProcessedEndpointSinkHandlerState, value *types.OrderProcessed, msg *datasinkkafka.SinkMessage[error]) error {
 	payload, err := json.Marshal(value)
 	if err != nil {
-		return err
+		return fmt.Errorf("encode OrderProcessed message: %w", err)
 	}
 	msg.Key = []byte(value.OrderID)
 	msg.Value = payload
-	msg.Send(ctx, func(_ int32, _ int64, deliveryErr error) error { return deliveryErr })
+	msg.Send(ctx, orderProcessedDeliveryResult)
+	return nil
+}
+
+// orderProcessedDeliveryResult keeps the cause of a failed delivery as the result of the message.
+func orderProcessedDeliveryResult(_ int32, _ int64, err error) error {
+	if err != nil {
+		return fmt.Errorf("deliver OrderProcessed message: %w", err)
+	}
 	return nil
 }
 

@@ -17,7 +17,11 @@ import (
 
 var _ transformation.MapFunction[*types2.OrderItemResult, *types.OrderState] = (*MapOrderItemResultToOrderState)(nil)
 
-// MapOrderItemResultToOrderState
+// MapOrderItemResultToOrderState has this behaviour:
+//
+// Produce an order result containing one inventory result and preserving its order ID.
+// Mark it CONFIRMED when the item was reserved; otherwise mark it PARTIALLY_CONFIRMED.
+// Record the time when this result is produced.
 type MapOrderItemResultToOrderState struct{}
 
 func (f *MapOrderItemResultToOrderState) Map(ctx context.Context, _ runtime.Stream, value *types2.OrderItemResult, out runtime.Collect[*types.OrderState]) {

@@ -2,12 +2,14 @@ package endpoint
 
 import (
 	"context"
+	"fmt"
 
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	datasinkgrpc "github.com/gorundebug/servicelib/datasink/grpc"
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
+	"github.com/gorundebug/servicelib/runtime/environment/log"
 
 	"github.com/gorundebug/inventory_service_api/pkg/generated/proto/inventoryserviceapi/processorderitem"
 	"github.com/gorundebug/model_go/pkg/types"
@@ -37,7 +39,12 @@ type ProcessOrderItemSinkHandlerState struct {
 	data *processOrderItemSinkData
 }
 
-// ProcessOrderItemSink
+// ProcessOrderItemSink has this behaviour:
+//
+// Reserve inventory for one order item using its order ID, item ID, SKU, and quantity.
+// Return the available quantity, reservation outcome, and status. The caller combines this response with the original
+// identity, requested quantity, and unit price.
+// If the inventory call fails, the caller returns a non-reserved PROCESSING_ERROR result with the failure message.
 type ProcessOrderItemSink struct{}
 
 func (ep *ProcessOrderItemSink) BeginRequest(ctx context.Context, _ datasinkgrpc.StreamContext[*types.OrderItem, *types.OrderItemResult, *types2.OrderState]) (context.Context, ProcessOrderItemSinkHandlerState, error) {
@@ -60,7 +67,7 @@ func (ep *ProcessOrderItemSink) ConsumeMessage(ctx context.Context, _ datasinkgr
 		Quantity: int32(value.Quantity),
 	}
 	if err := sender.Send(ctx, req); err != nil {
-		return err
+		return fmt.Errorf("send ProcessOrderItem request: %w", err)
 	}
 	return nil
 }
@@ -84,6 +91,7 @@ func (ep *ProcessOrderItemSink) EndRequest(ctx context.Context, sc datasinkgrpc.
 	if err == nil {
 		return
 	}
+	sc.Logger.Error(ctx, "order item request failed", log.Err(err))
 	sc.Collect(ctx, &types.OrderItemResult{
 		OrderID:      handlerState.data.orderID,
 		ItemID:       handlerState.data.itemID,

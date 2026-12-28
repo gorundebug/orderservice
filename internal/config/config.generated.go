@@ -599,7 +599,7 @@ func MakeConfig() *Config {
 				ValueType:           "OrderState",
 				FunctionPackage:     "order",
 				FunctionName:        "MapToOrderState",
-				FunctionDescription: "Produce a TIMED_OUT order result that preserves the order ID and submitted total.\nDo not add item results at this stage; results received before the timeout are included in the final response.\n",
+				FunctionDescription: "Produce a TIMED_OUT order result that preserves the order ID and submitted total.\nDo not add item results at this stage; results received before the timeout are included in the final response.\nRecord the time when this result is produced.\n",
 			},
 
 			MergeResults: cfg.MergeStreamConfig{
@@ -756,7 +756,7 @@ func MakeConfig() *Config {
 				Path:                "/v1/processorder",
 				FunctionName:        "ProcessOrder",
 				FunctionPackage:     "endpoint",
-				FunctionDescription: "Accept orders with at least one item, unique nonempty item IDs and positive quantities; reject malformed or invalid requests as client errors.\nRedact internal failure details in public item responses.\nReuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and apply the configured timeout of five seconds by default.\nReturn one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.\nCalculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.\n",
+				FunctionDescription: "Accept orders with at least one item, unique nonempty item IDs and positive quantities; reject malformed or invalid requests as client errors.\nRedact internal failure details in public item responses.\nReuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and limit processing to five seconds.\nReturn one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.\nCalculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.\n",
 			},
 
 			ProcessOrderItem: cfg.GrpcEndpointConfig{

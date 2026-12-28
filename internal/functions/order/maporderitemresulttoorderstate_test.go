@@ -3,6 +3,7 @@ package order
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 
@@ -35,7 +36,8 @@ func TestMapOrderItemResultToOrderState_Map_Confirmed(t *testing.T) {
 	assert.Len(t, collected, 1)
 	assert.Equal(t, "order-123", collected[0].OrderID)
 	assert.Equal(t, "CONFIRMED", collected[0].Status)
-	assert.Len(t, collected[0].ConfirmedItems, 1)
+	assert.Equal(t, []*types2.OrderItemResult{value}, collected[0].ConfirmedItems)
+	assert.WithinDuration(t, time.Now(), collected[0].ProcessedAt, time.Minute)
 }
 
 func TestMapOrderItemResultToOrderState_Map_PartiallyConfirmed(t *testing.T) {
@@ -57,4 +59,5 @@ func TestMapOrderItemResultToOrderState_Map_PartiallyConfirmed(t *testing.T) {
 	assert.Len(t, collected, 1)
 	assert.Equal(t, "order-456", collected[0].OrderID)
 	assert.Equal(t, "PARTIALLY_CONFIRMED", collected[0].Status)
+	assert.Equal(t, []*types2.OrderItemResult{value}, collected[0].ConfirmedItems)
 }

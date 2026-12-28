@@ -26,13 +26,17 @@ func (s *OrderStateSerde) DeserializeObj(data []byte) (interface{}, error) {
 }
 
 func (s *OrderStateSerde) Serialize(value *types.OrderState, _ []byte) ([]byte, error) {
-	return json.Marshal(value)
+	data, err := json.Marshal(value)
+	if err != nil {
+		return nil, fmt.Errorf("encode OrderState: %w", err)
+	}
+	return data, nil
 }
 
 func (s *OrderStateSerde) Deserialize(data []byte) (*types.OrderState, error) {
 	var v types.OrderState
 	if err := json.Unmarshal(data, &v); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("decode OrderState: %w", err)
 	}
 	return &v, nil
 }

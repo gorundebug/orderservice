@@ -15,12 +15,27 @@ import (
 	"github.com/gorundebug/inventory_service_api/pkg/generated/proto/inventoryserviceapi/processorderitem"
 	model "github.com/gorundebug/model_go/pkg/types"
 	"github.com/gorundebug/order_service_api/pkg/generated/openapi/orderserviceapi/processorder"
-	"github.com/gorundebug/orderservice/internal/types"
 	datasourcehttp "github.com/gorundebug/servicelib/datasource/http"
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
 	"github.com/gorundebug/servicelib/runtime/environment/log"
+
+	"github.com/gorundebug/orderservice/internal/types"
 )
+
+// errorLogger records the errors passed to Error.
+type errorLogger struct {
+	log.NoopLogger
+	errors []error
+}
+
+func (l *errorLogger) Error(_ context.Context, _ string, fields ...log.Field) {
+	for _, field := range fields {
+		if err := field.ErrorVal(); err != nil {
+			l.errors = append(l.errors, err)
+		}
+	}
+}
 
 type mappingEnvironment struct{ environment.ServiceEnvironment }
 
@@ -48,7 +63,7 @@ func TestProcessOrderSourceLifecycle(t *testing.T) {
 	for _, status := range []string{"CONFIRMED", "TIMED_OUT"} {
 		t.Run(status, func(t *testing.T) {
 			fn := &ProcessOrderSource{timeout: time.Second}
-			request := httptest.NewRequest(http.MethodPost, "/v1/processorder", strings.NewReader(`{"customer_id":"customer-1","items":[{"item_id":"item-1","sku":"SKU-1","quantity":2,"unit_price":12.5}]}`))
+			request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/v1/processorder", strings.NewReader(`{"customer_id":"customer-1","items":[{"item_id":"item-1","sku":"SKU-1","quantity":2,"unit_price":12.5}]}`))
 			request.Header.Set("X-Request-ID", "order-1")
 			writer := httptest.NewRecorder()
 			data := datasourcehttp.HandlerData{Writer: writer, Request: request}
@@ -84,13 +99,32 @@ func TestProcessOrderSourceLifecycle(t *testing.T) {
 }
 
 func TestProcessOrderSourceRejectsInvalidRequest(t *testing.T) {
-	for _, body := range []string{`invalid`, `{"items":[]}`, `{"items":[{"item_id":"item-1","sku":"SKU-1","quantity":0}]}`} {
+	for _, body := range []string{
+		`invalid`,
+		`{"items":[]}`,
+		`{"items":[{"item_id":"item-1","sku":"SKU-1","quantity":0}]}`,
+		`{"items":[{"item_id":"","sku":"SKU-1","quantity":1}]}`,
+		`{"items":[{"item_id":"item-1","sku":"SKU-1","quantity":1},{"item_id":"item-1","sku":"SKU-2","quantity":1}]}`,
+	} {
 		writer := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodPost, "/v1/processorder", strings.NewReader(body))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/v1/processorder", strings.NewReader(body))
 		_, _, err := (&ProcessOrderSource{}).BeginRequest(t.Context(), datasourcehttp.StreamContext[*types.Order, *types.OrderState, error]{}, datasourcehttp.HandlerData{Writer: writer, Request: req})
 		require.Error(t, err)
 		require.Equal(t, http.StatusBadRequest, writer.Code)
 	}
+}
+
+func TestProcessOrderSourceLogsFailureAndHidesItFromClient(t *testing.T) {
+	logger := &errorLogger{}
+	sc := datasourcehttp.StreamContext[*types.Order, *types.OrderState, error]{Logger: logger}
+	writer := httptest.NewRecorder()
+	ctx, cancel := context.WithCancel(t.Context())
+	failure := errors.New("database password is wrong")
+	(&ProcessOrderSource{}).EndRequest(ctx, sc, failure, ProcessOrderSourceHandlerState{cancel: cancel}, datasourcehttp.HandlerData{Writer: writer})
+	require.ErrorIs(t, ctx.Err(), context.Canceled)
+	require.Equal(t, http.StatusInternalServerError, writer.Code)
+	require.NotContains(t, writer.Body.String(), failure.Error())
+	require.Equal(t, []error{failure}, logger.errors)
 }
 
 type orderItemSender func(context.Context, *processorderitem.ProcessOrderItemRequest) error
@@ -124,7 +158,11 @@ func TestProcessOrderItemSinkLifecycle(t *testing.T) {
 	require.Equal(t, item.ItemID, results[0].ItemID)
 	require.Equal(t, item.UnitPrice, results[0].UnitPrice)
 	require.True(t, results[0].Reserved)
-	fn.EndRequest(ctx, sc, errors.New("unavailable"), state)
+	logger := &errorLogger{}
+	sc.Logger = logger
+	failure := errors.New("unavailable")
+	fn.EndRequest(ctx, sc, failure, state)
+	require.Equal(t, []error{failure}, logger.errors)
 	require.Len(t, results, 2)
 	require.Equal(t, item.OrderID, results[1].OrderID)
 	require.False(t, results[1].Reserved)

@@ -3,6 +3,7 @@ package order
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 
@@ -11,9 +12,8 @@ import (
 	"github.com/gorundebug/orderservice/internal/types"
 )
 
-// Convert an Order that reached the soft deadline (timeout branch) into a partial OrderState{Status: TIMED_OUT}. Copy
-// OrderID and whichever fields are available; leave ConfirmedItems empty or with the items collected so far. This
-// response unblocks the waiting HTTP client when inventory checks have not finished within the allowed window.
+// Produce a TIMED_OUT order result that preserves the order ID and submitted total. Item results are not added at this
+// stage; results received before the timeout are included in the final response.
 
 func TestMapToOrderState_Map(t *testing.T) {
 	f := &MapToOrderState{}
@@ -32,4 +32,5 @@ func TestMapToOrderState_Map(t *testing.T) {
 	assert.Equal(t, "TIMED_OUT", collected[0].Status)
 	assert.Equal(t, 150.0, collected[0].TotalAmount)
 	assert.Empty(t, collected[0].ConfirmedItems)
+	assert.WithinDuration(t, time.Now(), collected[0].ProcessedAt, time.Minute)
 }

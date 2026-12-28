@@ -19,7 +19,13 @@ import (
 
 var _ transformation.MapFunction[*types2.OrderState, *types.OrderProcessed] = (*MapToOrderProcessed)(nil)
 
-// MapToOrderProcessed
+// MapToOrderProcessed has this behaviour:
+//
+// Create an OrderProcessed event from each order result or timeout.
+// Give each result a deterministic event ID derived from the order ID, result kind and sorted item IDs. The same
+// logical result retains its identity on replay.
+// Preserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful
+// orders use the final status as the failure reason.
 type MapToOrderProcessed struct{}
 
 func (f *MapToOrderProcessed) Map(ctx context.Context, _ runtime.Stream, value *types2.OrderState, out runtime.Collect[*types.OrderProcessed]) {

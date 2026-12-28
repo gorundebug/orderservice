@@ -16,7 +16,10 @@ import (
 
 var _ transformation.FlatMapFunction[*types2.Order, *types.OrderItem] = (*ProcessOrderItems)(nil)
 
-// ProcessOrderItems
+// ProcessOrderItems has this behaviour:
+//
+// Emit every order item independently for inventory processing.
+// Preserve each item's data and assign the parent order ID.
 type ProcessOrderItems struct{}
 
 func (f *ProcessOrderItems) FlatMap(ctx context.Context, _ runtime.Stream, value *types2.Order, out runtime.Collect[*types.OrderItem]) {

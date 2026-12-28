@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"reflect"
 
@@ -123,7 +124,7 @@ func (s *Service) httpServerMakers(ctx context.Context) error {
 // ensure the HTTP makers are set before the pipeline is built.
 func (s *Service) customMakersInit(ctx context.Context, _ environment.ServiceEnvironment) error {
 	if err := s.httpServerMakers(ctx); err != nil {
-		return err
+		return fmt.Errorf("set HTTP server makers: %w", err)
 	}
 	return nil
 }

@@ -29,11 +29,11 @@ func TestProcessOrderItems_FlatMap(t *testing.T) {
 		},
 	}
 	f.FlatMap(context.Background(), nil, value, out)
-	assert.Len(t, collected, 2)
-	assert.Equal(t, "order-123", collected[0].OrderID)
-	assert.Equal(t, "item-1", collected[0].ItemID)
-	assert.Equal(t, "order-123", collected[1].OrderID)
-	assert.Equal(t, "item-2", collected[1].ItemID)
+	assert.Equal(t, []*types.OrderItem{
+		{OrderID: "order-123", ItemID: "item-1", SKU: "SKU-001", Quantity: 2, UnitPrice: 10.0},
+		{OrderID: "order-123", ItemID: "item-2", SKU: "SKU-002", Quantity: 1, UnitPrice: 5.0},
+	}, collected)
+	assert.Empty(t, value.Items[0].OrderID, "the submitted order must not be modified")
 }
 
 func TestProcessOrderItems_FlatMap_EmptyItems(t *testing.T) {

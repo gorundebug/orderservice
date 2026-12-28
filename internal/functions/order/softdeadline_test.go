@@ -6,21 +6,36 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
+	"github.com/gorundebug/servicelib/runtime"
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"github.com/gorundebug/servicelib/runtime/environment"
+	"github.com/gorundebug/servicelib/runtime/environment/log"
 
 	"github.com/gorundebug/orderservice/internal/types"
 )
 
-// Returns the soft-deadline duration to cut off from the request context deadline. cfg.Duration (milliseconds) is the
-// safety margin reserved for assembling and returning a partial result. When the soft deadline fires, the Order flows
-// through the timeout branch so the service can collect whichever OrderItems have already been processed and return at
-// least a partial OrderState to the caller, rather than waiting indefinitely for all items to complete.
-
 type delayListenerEnvironment struct {
 	environment.ServiceEnvironment
 	listeners []environment.ConfigListener
+	logger    errorLogger
+}
+
+func (e *delayListenerEnvironment) Log() log.Logger { return &e.logger }
+
+// errorLogger records the errors passed to Error.
+type errorLogger struct {
+	log.NoopLogger
+	errors []error
+}
+
+func (l *errorLogger) Error(_ context.Context, _ string, fields ...log.Field) {
+	for _, field := range fields {
+		if err := field.ErrorVal(); err != nil {
+			l.errors = append(l.errors, err)
+		}
+	}
 }
 
 func (e *delayListenerEnvironment) RegisterConfigListener(listener environment.ConfigListener) {
@@ -74,8 +89,15 @@ func TestSoftDeadline_Duration_MarginExceedsDeadline(t *testing.T) {
 }
 
 func TestSoftDeadline_DelayError(t *testing.T) {
-	f := &SoftDeadline{}
-	value := &types.Order{ID: "order-4"}
-	// DelayError should drop the value without panicking
-	f.DelayError(context.Background(), nil, value, context.DeadlineExceeded, nil)
+	env := &delayListenerEnvironment{}
+	f, err := MakeSoftDeadline(t.Context(), &runtimecfg.DelayStreamConfig{
+		ID: 1,
+	}, env, nil)
+	require.NoError(t, err)
+	// The value is dropped, but the cause of the failure is logged.
+	f.DelayError(t.Context(), nil, &types.Order{ID: "order-4"}, context.DeadlineExceeded, runtime.CollectFunc[*types.Order](func(context.Context, *types.Order) {
+		t.Fatal("a failed delay must drop the value")
+	}))
+	require.Len(t, env.logger.errors, 1)
+	require.ErrorIs(t, env.logger.errors[0], context.DeadlineExceeded)
 }

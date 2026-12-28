@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"sync"
 	"time"
@@ -15,6 +16,7 @@ import (
 	datasourcehttp "github.com/gorundebug/servicelib/datasource/http"
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
+	"github.com/gorundebug/servicelib/runtime/environment/log"
 
 	modeltypes "github.com/gorundebug/model_go/pkg/types"
 	"github.com/gorundebug/order_service_api/pkg/generated/openapi/orderserviceapi/processorder"
@@ -40,7 +42,17 @@ type ProcessOrderSourceHandlerState struct {
 	cancel context.CancelFunc
 }
 
-// ProcessOrderSource
+// ProcessOrderSource has this behaviour:
+//
+// Accept orders with at least one item, unique nonempty item IDs and positive quantities; reject malformed or invalid
+// requests as client errors.
+// Redact internal failure details in public item responses.
+// Reuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data,
+// and limit processing to five seconds.
+// Return one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use
+// PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.
+// Calculate the total from processed item prices, falling back to the submitted total when no item result arrived,
+// and include individual item failures in the response.
 type ProcessOrderSource struct {
 	timeout time.Duration
 }
@@ -49,7 +61,7 @@ func (ep *ProcessOrderSource) BeginRequest(ctx context.Context, _ datasourcehttp
 	var req processorder.ProcessOrderRequest
 	if err := json.NewDecoder(data.Request.Body).Decode(&req); err != nil {
 		http.Error(data.Writer, "invalid JSON body", http.StatusBadRequest)
-		return ctx, ProcessOrderSourceHandlerState{}, err
+		return ctx, ProcessOrderSourceHandlerState{}, fmt.Errorf("decode order request: %w", err)
 	}
 	if len(req.Items) == 0 {
 		err := errors.New("items must not be empty")
@@ -160,6 +172,7 @@ func (ep *ProcessOrderSource) ConsumeMessage(ctx context.Context, sc datasourceh
 		data.Writer.Header().Set("Content-Type", "application/json")
 		data.Writer.WriteHeader(http.StatusOK)
 		if err := json.NewEncoder(data.Writer).Encode(resp); err != nil {
+			sc.Logger.Error(ctx, "failed to write order response", log.Err(err))
 			return false
 		}
 		responseSent = true
@@ -175,11 +188,13 @@ func (ep *ProcessOrderSource) GetMessageID(_ context.Context, _ datasourcehttp.S
 	return value.OrderID
 }
 
-func (ep *ProcessOrderSource) EndRequest(_ context.Context, _ datasourcehttp.StreamContext[*types.Order, *types.OrderState, error], err error, handlerState ProcessOrderSourceHandlerState, data datasourcehttp.HandlerData) {
+func (ep *ProcessOrderSource) EndRequest(ctx context.Context, sc datasourcehttp.StreamContext[*types.Order, *types.OrderState, error], err error, handlerState ProcessOrderSourceHandlerState, data datasourcehttp.HandlerData) {
 	handlerState.cancel()
-	if err != nil {
-		http.Error(data.Writer, "internal server error", http.StatusInternalServerError)
+	if err == nil {
+		return
 	}
+	sc.Logger.Error(ctx, "order request failed", log.Err(err))
+	http.Error(data.Writer, "internal server error", http.StatusInternalServerError)
 }
 
 func buildProcessOrderSourceResponse(state *types.OrderState) *processorder.ProcessOrderResponse {
