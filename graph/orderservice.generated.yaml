@@ -1,5 +1,5 @@
 dataConnectors:
-    inventoryServiceApi:
+    inventoryServiceAPI:
         address: dns:///localhost:9202
         connectionsCount: 1
         endpoints:
@@ -59,7 +59,7 @@ dataConnectors:
         type: Kafka
         username: ""
         version: 2.8.0
-    orderServiceApi:
+    orderServiceAPI:
         endpoints:
             processOrder:
                 functionDescription: |
@@ -144,25 +144,25 @@ services:
         httpPort: 9091
         kubernetesWorkloadType: Deployment
         links:
-            link1:
+            convertOrder_splitPipeline:
                 callSemantics: FunctionCall
                 from: convertOrder
                 poolName: Default Pool
                 to: splitPipeline
-            link2:
+            mergeResults_splitOrderResult:
                 callSemantics: FunctionCall
                 from: mergeResults
                 to: splitOrderResult
-            link3:
+            processOrder_convertOrder:
                 callSemantics: FunctionCall
                 from: processOrder
                 to: convertOrder
-            link4:
+            splitPipeline_processOrderItems:
                 callSemantics: FunctionCall
                 from: splitPipeline
                 order: 2
                 to: processOrderItems
-            link5:
+            splitPipeline_softDeadline:
                 callSemantics: FunctionCall
                 from: splitPipeline
                 order: 1
@@ -286,7 +286,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.221
+    moduleVersion: v0.2.222
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:
